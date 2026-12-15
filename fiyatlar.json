@@ -1,0 +1,161 @@
+{
+  "updatedAt": "2026-12-15T23:33:05.681653+03:00",
+  "dateLabel": "15.12.2026 23:33",
+  "currency": "TRY",
+  "unit": "kg",
+  "cities": [
+    "manisa",
+    "izmir",
+    "bursa",
+    "istanbul"
+  ],
+  "products": {
+    "ıspanak": {
+      "name": "Ispanak",
+      "cities": {
+        "manisa": {
+          "min": 0,
+          "max": 0
+        },
+        "izmir": {
+          "min": 0,
+          "max": 0
+        },
+        "bursa": {
+          "min": 40.0,
+          "max": 95.0
+        },
+        "istanbul": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "bezelye": {
+      "name": "Bezelye",
+      "cities": {
+        "manisa": {
+          "min": 0,
+          "max": 0
+        },
+        "izmir": {
+          "min": 0,
+          "max": 0
+        },
+        "bursa": {
+          "min": 8.0,
+          "max": 55.0
+        },
+        "istanbul": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "brokoli": {
+      "name": "Brokoli",
+      "cities": {
+        "manisa": {
+          "min": 0,
+          "max": 0
+        },
+        "izmir": {
+          "min": 0,
+          "max": 0
+        },
+        "bursa": {
+          "min": 30.0,
+          "max": 65.0
+        },
+        "istanbul": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "karnabahar": {
+      "name": "Karnabahar",
+      "cities": {
+        "manisa": {
+          "min": 0,
+          "max": 0
+        },
+        "izmir": {
+          "min": 0,
+          "max": 0
+        },
+        "bursa": {
+          "min": 10.0,
+          "max": 100.0
+        },
+        "istanbul": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "brüksel lahanası": {
+      "name": "Brüksel Lahanası",
+      "cities": {
+        "manisa": {
+          "min": 0,
+          "max": 0
+        },
+        "izmir": {
+          "min": 0,
+          "max": 0
+        },
+        "bursa": {
+          "min": 0,
+          "max": 0
+        },
+        "istanbul": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "patates": {
+      "name": "Patates",
+      "cities": {
+        "manisa": {
+          "min": 0,
+          "max": 0
+        },
+        "izmir": {
+          "min": 0,
+          "max": 0
+        },
+        "bursa": {
+          "min": 14.0,
+          "max": 40.0
+        },
+        "istanbul": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "soğan": {
+      "name": "Soğan",
+      "cities": {
+        "manisa": {
+          "min": 0,
+          "max": 0
+        },
+        "izmir": {
+          "min": 0,
+          "max": 0
+        },
+        "bursa": {
+          "min": 15.0,
+          "max": 25.0
+        },
+        "istanbul": {
+          "min": 0,
+          "max": 0
+        }
+      }
+    }
+  }
+}
