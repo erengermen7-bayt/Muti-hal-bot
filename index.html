@@ -279,6 +279,29 @@
       margin-top: 8px;
       border: 1px solid var(--border);
     }
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-add-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add-toggle:hover {
+      opacity: 0.92;
+    }
   </style>
 </head>
 <body>
@@ -349,7 +372,7 @@
     </section>
 
     <section id="panel-saha" class="panel">
-      <div class="card">
+      <div id="new-parsel-card" class="card" style="display:none;">
       <strong>Yeni Parsel Kaydı</strong>
       <div class="form-grid">
         <div class="field">
@@ -408,7 +431,10 @@
     </div>
 
     <div class="card">
-      <strong>Kayıtlı Parseller</strong>
+     <div class="list-header">
+          <strong>Kayıtlı Parseller</strong>
+          <button type="button" id="btn-toggle-add" class="btn-add-toggle" onclick="toggleAddForm()">＋ Parsel Ekle</button>
+        </div>
       <div id="parsel-rows" class="parsel-list">
         <div class="meta">Yükleniyor...</div>
       </div>
@@ -728,7 +754,16 @@
           </div>`;
       }).join('');
     }
-
+function toggleAddForm() {
+      const card = document.getElementById('new-parsel-card');
+      const btn = document.getElementById('btn-toggle-add');
+      const isHidden = card.style.display === 'none' || card.style.display === '';
+      card.style.display = isHidden ? 'block' : 'none';
+      btn.textContent = isHidden ? '✕ Kapat' : '＋ Parsel Ekle';
+      if (isHidden) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
     async function addParsel() {
       const adi = document.getElementById('parsel-adi').value.trim();
       const urun = document.getElementById('parsel-urun').value;
