@@ -201,6 +201,13 @@
             <option value="Soğan">Soğan</option>
           </select>
           <input id="parsel-not" type="text" placeholder="Sulama / gübre / hasat notu" />
+          <input id="parsel-sehir" type="text" placeholder="Şehir / İlçe (ör: İzmir / Torbalı)" />
+        <input id="parsel-mevki" type="text" placeholder="Mevki / Köy (ör: Yazıbaşı)" />
+        <input id="parsel-ekim" type="date" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="parsel-koordinat" type="text" placeholder="Enlem, Boylam (ör: 38.1234, 27.5678)" style="flex:1; min-width:200px;" />
+          <button type="button" onclick="getMyLocation()">📍 Mevcut Konumumu Al</button>
+        </div>
           <button class="action" onclick="addParsel()">Kaydet</button>
         </div>
       </div>
@@ -394,6 +401,24 @@
       ).join('');
     }
 
+   function getMyLocation() {
+      if (!navigator.geolocation) {
+        alert('Tarayıcınız konum özelliğini desteklemiyor.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          document.getElementById('parsel-koordinat').value = `${lat}, ${lon}`;
+        },
+        (err) => {
+          alert('Konum alınamadı. Lütfen konum iznini kontrol edin: ' + err.message);
+        },
+        { enableHighAccuracy: true }
+      );
+    }
+
     async function loadParseller() {
       const tbody = document.getElementById('parsel-rows');
       const { data, error } = await db
@@ -409,20 +434,47 @@
         tbody.innerHTML = '<tr><td colspan="3" class="meta">Henüz parsel kaydı yok.</td></tr>';
         return;
       }
-      tbody.innerHTML = data.map(p =>
-        `<tr><td>${p.adi}</td><td>${p.urun}</td><td>${p.not_metni || ''}</td></tr>`
-      ).join('');
+      tbody.innerHTML = data.map(p => {
+        const konumText = (p.enlem && p.boylam)
+          ? `<a href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank">📍 ${Number(p.enlem).toFixed(4)}, ${Number(p.boylam).toFixed(4)}</a>`
+          : '-';
+        const detay = [p.sehir, p.mevki].filter(Boolean).join(' / ');
+        const altBilgi = [detay, p.ekim_tarihi ? 'Ekim: ' + p.ekim_tarihi : '', p.not_metni].filter(Boolean).join(' • ');
+        return `<tr>
+          <td><strong>${p.adi}</strong><br><span class="meta">${konumText}</span></td>
+          <td>${p.urun}</td>
+          <td>${altBilgi || '-'}</td>
+        </tr>`;
+      }).join('');
     }
 
     async function addParsel() {
       const adi = document.getElementById('parsel-adi').value.trim();
       const urun = document.getElementById('parsel-urun').value;
+      const sehir = document.getElementById('parsel-sehir').value.trim();
+      const mevki = document.getElementById('parsel-mevki').value.trim();
+      const ekim_tarihi = document.getElementById('parsel-ekim').value || null;
       const not = document.getElementById('parsel-not').value.trim();
+      const koort = document.getElementById('parsel-koordinat').value.trim();
+
       if (!adi) return;
+
+      let enlem = null;
+      let boylam = null;
+      if (koort) {
+        const parca = koort.split(',').map(s => Number(s.trim()));
+        if (parca.length === 2 && !Number.isNaN(parca[0]) && !Number.isNaN(parca[1])) {
+          enlem = parca[0];
+          boylam = parca[1];
+        } else {
+          alert('Koordinat formatı hatalı. Örnek: 38.1234, 27.5678');
+          return;
+        }
+      }
 
       const { error } = await db
         .from('parseller')
-        .insert([{ adi, urun, not_metni: not }]);
+        .insert([{ adi, urun, sehir, mevki, ekim_tarihi, enlem, boylam, not_metni: not }]);
 
       if (error) {
         alert('Kayıt eklenemedi: ' + error.message);
@@ -430,6 +482,10 @@
       }
 
       document.getElementById('parsel-adi').value = '';
+      document.getElementById('parsel-sehir').value = '';
+      document.getElementById('parsel-mevki').value = '';
+      document.getElementById('parsel-ekim').value = '';
+      document.getElementById('parsel-koordinat').value = '';
       document.getElementById('parsel-not').value = '';
       loadParseller();
     }
