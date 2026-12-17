@@ -422,7 +422,48 @@
           <button type="button" class="modal-close" onclick="closeDetail()">&times;</button>
         </div>
 
-        <div id="det-info" class="detail-grid"></div>
+       <div id="det-info" class="detail-grid">
+          <div class="field">
+            <label for="det-adi">Ada / Parsel</label>
+            <input id="det-adi" type="text" />
+          </div>
+          <div class="field">
+            <label for="det-urun">Bitki / Ürün</label>
+            <select id="det-urun">
+              <option value="Ispanak">Ispanak</option>
+              <option value="Bezelye">Bezelye</option>
+              <option value="Brokoli">Brokoli</option>
+              <option value="Karnabahar">Karnabahar</option>
+              <option value="Brüksel Lahanası">Brüksel Lahanası</option>
+              <option value="Patates">Patates</option>
+              <option value="Soğan">Soğan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="det-mustahsil">Müstahsil Adı</label>
+            <input id="det-mustahsil" type="text" placeholder="Ör: Ahmet Yılmaz" />
+          </div>
+          <div class="field">
+            <label for="det-dekar">Alan (Dekar)</label>
+            <input id="det-dekar" type="number" step="0.1" placeholder="Ör: 12.5" />
+          </div>
+          <div class="field">
+            <label for="det-sehir">İlçe / Şehir</label>
+            <input id="det-sehir" type="text" placeholder="Ör: İzmir / Menemen" />
+          </div>
+          <div class="field">
+            <label for="det-mevki">Mevki / Köy</label>
+            <input id="det-mevki" type="text" placeholder="Ör: Musabey" />
+          </div>
+          <div class="field">
+            <label for="det-ekim">Ekim Tarihi</label>
+            <input id="det-ekim" type="date" />
+          </div>
+          <div class="field" style="justify-content:center;">
+            <label>Harita</label>
+            <div id="det-map-link" style="font-size:13px; padding:8px 0;">-</div>
+          </div>
+        </div>
 
         <div class="gdd-box">
           <div class="gdd-card">
@@ -739,17 +780,17 @@
       activeFotoData = p.foto_url || null;
 
       document.getElementById('det-title').textContent = `${p.adi} — ${p.urun}`;
-      const mapLink = (p.enlem && p.boylam)
-        ? `<a href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank" style="color:var(--accent);font-weight:600;">Haritada Aç</a>`
+      document.getElementById('det-adi').value = p.adi || '';
+      document.getElementById('det-urun').value = p.urun || 'Ispanak';
+      document.getElementById('det-mustahsil').value = p.mustahsil || '';
+      document.getElementById('det-dekar').value = p.dekar ?? '';
+      document.getElementById('det-sehir').value = p.sehir || '';
+      document.getElementById('det-mevki').value = p.mevki || '';
+      document.getElementById('det-ekim').value = p.ekim_tarihi || '';
+
+      document.getElementById('det-map-link').innerHTML = (p.enlem && p.boylam)
+        ? `<a href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank" style="color:var(--accent);font-weight:600;">📍 Haritada Aç</a>`
         : '-';
-      document.getElementById('det-info').innerHTML = `
-        <div><strong>Müstahsil:</strong> ${p.mustahsil || '-'}</div>
-        <div><strong>Alan:</strong> ${p.dekar ? p.dekar + ' dekar' : '-'}</div>
-        <div><strong>İlçe / Şehir:</strong> ${p.sehir || '-'}</div>
-        <div><strong>Mevki / Köy:</strong> ${p.mevki || '-'}</div>
-        <div><strong>Ekim Tarihi:</strong> ${p.ekim_tarihi || '-'}</div>
-        <div><strong>Konum:</strong> ${mapLink}</div>
-      `;
 
       document.getElementById('det-not').value = p.not_metni || '';
       document.getElementById('det-gdd-classic').textContent = 'Yakında';
@@ -765,7 +806,6 @@
       document.getElementById('det-foto-input').value = '';
       document.getElementById('detail-modal').classList.add('open');
     }
-
     function closeDetail() {
       document.getElementById('detail-modal').classList.remove('open');
       activeParselId = null;
@@ -797,10 +837,24 @@
 
     async function saveDetailChanges() {
       if (!activeParselId) return;
+      const adi = document.getElementById('det-adi').value.trim();
+      const urun = document.getElementById('det-urun').value;
+      const mustahsil = document.getElementById('det-mustahsil').value.trim();
+      const dekarVal = document.getElementById('det-dekar').value;
+      const dekar = dekarVal !== '' ? Number(dekarVal) : null;
+      const sehir = document.getElementById('det-sehir').value.trim();
+      const mevki = document.getElementById('det-mevki').value.trim();
+      const ekim_tarihi = document.getElementById('det-ekim').value || null;
       const not_metni = document.getElementById('det-not').value.trim();
+
+      if (!adi) {
+        alert('Ada / Parsel adı boş olamaz.');
+        return;
+      }
+
       const { error } = await db
         .from('parseller')
-        .update({ not_metni, foto_url: activeFotoData })
+        .update({ adi, urun, mustahsil, dekar, sehir, mevki, ekim_tarihi, not_metni, foto_url: activeFotoData })
         .eq('id', activeParselId);
 
       if (error) {
