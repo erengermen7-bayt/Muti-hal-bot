@@ -117,6 +117,168 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      font-family: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .coord-row { display: flex; gap: 8px; align-items: center; }
+    .btn-loc {
+      padding: 10px 14px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .form-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-save {
+      padding: 10px 24px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .parsel-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .parsel-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .parsel-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .parsel-card-title { font-weight: 700; font-size: 15px; color: var(--ink); }
+    .parsel-card-meta { font-size: 13px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge-urun {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .map-badge {
+      padding: 7px 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    /* Detay Penceresi (Modal) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 13px;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .gdd-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .gdd-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      background: #fafafa;
+    }
+    .gdd-card small { color: var(--muted); display: block; font-size: 11px; }
+    .gdd-card strong { font-size: 18px; color: var(--accent); }
+    .detail-photo {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -188,9 +350,14 @@
 
     <section id="panel-saha" class="panel">
       <div class="card">
-        <strong>Yeni Parsel Kaydı</strong>
-        <div class="row">
-          <input id="parsel-adi" type="text" placeholder="Parsel / Ada-Parsel adı" />
+      <strong>Yeni Parsel Kaydı</strong>
+      <div class="form-grid">
+        <div class="field">
+          <label for="parsel-adi">Ada / Parsel Adı</label>
+          <input id="parsel-adi" type="text" placeholder="Ör: 1211" />
+        </div>
+        <div class="field">
+          <label for="parsel-urun">Bitki / Ürün</label>
           <select id="parsel-urun">
             <option value="Ispanak">Ispanak</option>
             <option value="Bezelye">Bezelye</option>
@@ -200,31 +367,91 @@
             <option value="Patates">Patates</option>
             <option value="Soğan">Soğan</option>
           </select>
-          <input id="parsel-not" type="text" placeholder="Sulama / gübre / hasat notu" />
-          <input id="parsel-sehir" type="text" placeholder="Şehir / İlçe (ör: İzmir / Torbalı)" />
-        <input id="parsel-mevki" type="text" placeholder="Mevki / Köy (ör: Yazıbaşı)" />
-        <input id="parsel-ekim" type="date" />
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input id="parsel-koordinat" type="text" placeholder="Enlem, Boylam (ör: 38.1234, 27.5678)" style="flex:1; min-width:200px;" />
-          <button type="button" onclick="getMyLocation()">📍 Mevcut Konumumu Al</button>
         </div>
-          <button class="action" onclick="addParsel()">Kaydet</button>
+        <div class="field">
+          <label for="parsel-mustahsil">Müstahsil Adı</label>
+          <input id="parsel-mustahsil" type="text" placeholder="Ör: Ahmet Yılmaz" />
+        </div>
+        <div class="field">
+          <label for="parsel-dekar">Alan (Dekar)</label>
+          <input id="parsel-dekar" type="number" step="0.1" placeholder="Ör: 12.5" />
+        </div>
+        <div class="field">
+          <label for="parsel-sehir">İlçe / Şehir</label>
+          <input id="parsel-sehir" type="text" placeholder="Ör: İzmir / Menemen" />
+        </div>
+        <div class="field">
+          <label for="parsel-mevki">Mevki / Köy</label>
+          <input id="parsel-mevki" type="text" placeholder="Ör: Musabey" />
+        </div>
+        <div class="field">
+          <label for="parsel-ekim">Ekim Tarihi</label>
+          <input id="parsel-ekim" type="date" />
+        </div>
+        <div class="field">
+          <label for="parsel-not">Not</label>
+          <input id="parsel-not" type="text" placeholder="Sulama / gübre / gözlem" />
         </div>
       </div>
 
-      <div class="card">
-        <strong>Kayıtlı Parseller</strong>
-        <table>
-          <thead>
-            <tr>
-              <th>Parsel</th>
-              <th>Ürün</th>
-              <th>Not</th>
-            </tr>
-          </thead>
-          <tbody id="parsel-rows"></tbody>
-        </table>
+      <div class="field" style="margin-top:12px;">
+        <label for="parsel-koordinat">Tarla Konumu (Enlem, Boylam)</label>
+        <div class="coord-row">
+          <input id="parsel-koordinat" type="text" placeholder="Ör: 38.6588, 27.0012" />
+          <button type="button" class="btn-loc" onclick="getMyLocation()">📍 Konumumu Al</button>
+        </div>
       </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-save" onclick="addParsel()">Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Kayıtlı Parseller</strong>
+      <div id="parsel-rows" class="parsel-list">
+        <div class="meta">Yükleniyor...</div>
+      </div>
+    </div>
+
+    <!-- Parsel Detay Penceresi -->
+    <div id="detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeDetail()">
+      <div class="modal-box">
+        <div class="modal-header">
+          <strong id="det-title" style="font-size:17px;">Parsel Detayı</strong>
+          <button type="button" class="modal-close" onclick="closeDetail()">&times;</button>
+        </div>
+
+        <div id="det-info" class="detail-grid"></div>
+
+        <div class="gdd-box">
+          <div class="gdd-card">
+            <small>Klasik GDD (Katalog)</small>
+            <strong id="det-gdd-classic">—</strong>
+          </div>
+          <div class="gdd-card">
+            <small>Saatlik GDD (Hassas)</small>
+            <strong id="det-gdd-hourly">—</strong>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label for="det-not">Parsel Notları</label>
+          <textarea id="det-not" rows="3" placeholder="Sulama, ilaçlama, çıkış gözlemi..."></textarea>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label for="det-foto-input">Fotoğraf Ekle / Güncelle</label>
+          <input id="det-foto-input" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+          <img id="det-foto-preview" class="detail-photo" style="display:none;" alt="Parsel fotoğrafı" />
+        </div>
+
+        <div class="form-actions" style="justify-content:space-between;">
+          <button type="button" class="btn-del" onclick="deleteCurrentParsel()">Parseli Sil</button>
+          <button type="button" class="btn-save" onclick="saveDetailChanges()">Değişiklikleri Kaydet</button>
+        </div>
+      </div>
+    </div>
     </section>
   </main>
 
@@ -419,45 +646,64 @@
       );
     }
 
+   let parsellerCache = [];
+    let activeParselId = null;
+    let activeFotoData = null;
+
     async function loadParseller() {
-      const tbody = document.getElementById('parsel-rows');
+      const container = document.getElementById('parsel-rows');
       const { data, error } = await db
         .from('parseller')
         .select('*')
         .order('created_at', { ascending: false });
 
       if (error) {
-        tbody.innerHTML = `<tr><td colspan="3" class="meta">Parseller yüklenemedi: ${error.message}</td></tr>`;
+        container.innerHTML = `<div class="meta">Parseller yüklenemedi: ${error.message}</div>`;
         return;
       }
-      if (!data || !data.length) {
-        tbody.innerHTML = '<tr><td colspan="3" class="meta">Henüz parsel kaydı yok.</td></tr>';
+      parsellerCache = data || [];
+      if (!parsellerCache.length) {
+        container.innerHTML = '<div class="meta">Henüz parsel kaydı yok.</div>';
         return;
       }
-      tbody.innerHTML = data.map(p => {
-        const konumText = (p.enlem && p.boylam)
-          ? `<a href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank">📍 ${Number(p.enlem).toFixed(4)}, ${Number(p.boylam).toFixed(4)}</a>`
-          : '-';
-        const detay = [p.sehir, p.mevki].filter(Boolean).join(' / ');
-        const altBilgi = [detay, p.ekim_tarihi ? 'Ekim: ' + p.ekim_tarihi : '', p.not_metni].filter(Boolean).join(' • ');
-        return `<tr>
-          <td><strong>${p.adi}</strong><br><span class="meta">${konumText}</span></td>
-          <td>${p.urun}</td>
-          <td>${altBilgi || '-'}</td>
-        </tr>`;
+      container.innerHTML = parsellerCache.map(p => {
+        const konumBtn = (p.enlem && p.boylam)
+          ? `<a class="map-badge" href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank" onclick="event.stopPropagation()">📍 Haritada Gör</a>`
+          : '';
+        const yer = [p.sehir, p.mevki].filter(Boolean).join(' / ') || 'Konum belirtilmedi';
+        const dekarTxt = p.dekar ? `${p.dekar} dekar` : '';
+        const mustahsilTxt = p.mustahsil ? `👤 ${p.mustahsil}` : '';
+        return `
+          <div class="parsel-card" onclick="openDetail(${p.id})">
+            <div>
+              <div class="parsel-card-title">${p.adi} <span class="badge-urun">${p.urun}</span></div>
+              <div class="parsel-card-meta">
+                <span>${yer}</span>
+                ${mustahsilTxt ? `<span>• ${mustahsilTxt}</span>` : ''}
+                ${dekarTxt ? `<span>• ${dekarTxt}</span>` : ''}
+              </div>
+            </div>
+            ${konumBtn}
+          </div>`;
       }).join('');
     }
 
     async function addParsel() {
       const adi = document.getElementById('parsel-adi').value.trim();
       const urun = document.getElementById('parsel-urun').value;
+      const mustahsil = document.getElementById('parsel-mustahsil').value.trim();
+      const dekarVal = document.getElementById('parsel-dekar').value;
+      const dekar = dekarVal ? Number(dekarVal) : null;
       const sehir = document.getElementById('parsel-sehir').value.trim();
       const mevki = document.getElementById('parsel-mevki').value.trim();
       const ekim_tarihi = document.getElementById('parsel-ekim').value || null;
       const not = document.getElementById('parsel-not').value.trim();
       const koort = document.getElementById('parsel-koordinat').value.trim();
 
-      if (!adi) return;
+      if (!adi) {
+        alert('Lütfen Ada / Parsel adı girin.');
+        return;
+      }
 
       let enlem = null;
       let boylam = null;
@@ -467,26 +713,113 @@
           enlem = parca[0];
           boylam = parca[1];
         } else {
-          alert('Koordinat formatı hatalı. Örnek: 38.1234, 27.5678');
+          alert('Koordinat formatı hatalı. Örnek: 38.6588, 27.0012');
           return;
         }
       }
 
       const { error } = await db
         .from('parseller')
-        .insert([{ adi, urun, sehir, mevki, ekim_tarihi, enlem, boylam, not_metni: not }]);
+        .insert([{ adi, urun, mustahsil, dekar, sehir, mevki, ekim_tarihi, enlem, boylam, not_metni: not }]);
 
       if (error) {
         alert('Kayıt eklenemedi: ' + error.message);
         return;
       }
 
-      document.getElementById('parsel-adi').value = '';
-      document.getElementById('parsel-sehir').value = '';
-      document.getElementById('parsel-mevki').value = '';
-      document.getElementById('parsel-ekim').value = '';
-      document.getElementById('parsel-koordinat').value = '';
-      document.getElementById('parsel-not').value = '';
+      ['parsel-adi','parsel-mustahsil','parsel-dekar','parsel-sehir','parsel-mevki','parsel-ekim','parsel-koordinat','parsel-not']
+        .forEach(id => document.getElementById(id).value = '');
+      loadParseller();
+    }
+
+    function openDetail(id) {
+      const p = parsellerCache.find(item => item.id === id);
+      if (!p) return;
+      activeParselId = p.id;
+      activeFotoData = p.foto_url || null;
+
+      document.getElementById('det-title').textContent = `${p.adi} — ${p.urun}`;
+      const mapLink = (p.enlem && p.boylam)
+        ? `<a href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank" style="color:var(--accent);font-weight:600;">Haritada Aç</a>`
+        : '-';
+      document.getElementById('det-info').innerHTML = `
+        <div><strong>Müstahsil:</strong> ${p.mustahsil || '-'}</div>
+        <div><strong>Alan:</strong> ${p.dekar ? p.dekar + ' dekar' : '-'}</div>
+        <div><strong>İlçe / Şehir:</strong> ${p.sehir || '-'}</div>
+        <div><strong>Mevki / Köy:</strong> ${p.mevki || '-'}</div>
+        <div><strong>Ekim Tarihi:</strong> ${p.ekim_tarihi || '-'}</div>
+        <div><strong>Konum:</strong> ${mapLink}</div>
+      `;
+
+      document.getElementById('det-not').value = p.not_metni || '';
+      document.getElementById('det-gdd-classic').textContent = 'Yakında';
+      document.getElementById('det-gdd-hourly').textContent = 'Yakında';
+
+      const img = document.getElementById('det-foto-preview');
+      if (p.foto_url) {
+        img.src = p.foto_url;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+      document.getElementById('det-foto-input').value = '';
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function closeDetail() {
+      document.getElementById('detail-modal').classList.remove('open');
+      activeParselId = null;
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          activeFotoData = canvas.toDataURL('image/jpeg', 0.72);
+          const preview = document.getElementById('det-foto-preview');
+          preview.src = activeFotoData;
+          preview.style.display = 'block';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveDetailChanges() {
+      if (!activeParselId) return;
+      const not_metni = document.getElementById('det-not').value.trim();
+      const { error } = await db
+        .from('parseller')
+        .update({ not_metni, foto_url: activeFotoData })
+        .eq('id', activeParselId);
+
+      if (error) {
+        alert('Güncellenemedi: ' + error.message);
+        return;
+      }
+      closeDetail();
+      loadParseller();
+    }
+
+    async function deleteCurrentParsel() {
+      if (!activeParselId) return;
+      if (!confirm('Bu parsel kaydını silmek istediğine emin misin?')) return;
+      const { error } = await db.from('parseller').delete().eq('id', activeParselId);
+      if (error) {
+        alert('Silinemedi: ' + error.message);
+        return;
+      }
+      closeDetail();
       loadParseller();
     }
 
