@@ -806,6 +806,7 @@ function toggleAddForm() {
       ['parsel-adi','parsel-mustahsil','parsel-dekar','parsel-sehir','parsel-mevki','parsel-ekim','parsel-koordinat','parsel-not']
         .forEach(id => document.getElementById(id).value = '');
       loadParseller();
+      toggleAddForm();
     }
 
     function openDetail(id) {
