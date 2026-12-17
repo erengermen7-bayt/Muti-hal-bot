@@ -217,10 +217,12 @@
     </section>
   </main>
 
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const URL_KEY = 'muit_hal_json_url';
-    const PARSEL_KEY = 'muit_parseller';
-    const CACHE_KEY = 'muit_hal_last_valid_prices';
+    const SUPABASE_URL = 'https://itlbyruapabftiusjfng.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_6hCNjUekJY_QoKS4ux5aDA_FGcDo_Xs';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let priceRecords = [];
 
     const CITY_LABELS = {
@@ -242,25 +244,48 @@
       return CITY_LABELS[key] || cityKey || '-';
     }
 
-    function loadPriceCache() {
-      try {
-        return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
-      } catch {
-        return {};
-      }
+    async function loadJsonUrl() {
+      const { data } = await db
+        .from('ayarlar')
+        .select('deger')
+        .eq('anahtar', 'muit_hal_json_url')
+        .maybeSingle();
+      return data?.deger || '';
     }
 
-    function savePriceCache(cache) {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    async function saveJsonUrl(url) {
+      await db
+        .from('ayarlar')
+        .upsert({
+          anahtar: 'muit_hal_json_url',
+          deger: url,
+          updated_at: new Date().toISOString()
+        });
     }
 
-    function normalizeRecords(data) {
+    async function loadPriceCacheFromDB() {
+      const { data, error } = await db
+        .from('hal_fiyat_hafiza')
+        .select('*');
+      if (error || !data) return {};
+      const map = {};
+      data.forEach(item => {
+        map[item.cache_id] = {
+          min: Number(item.min_fiyat || 0),
+          max: Number(item.max_fiyat || 0),
+          tarih: item.tarih || '-'
+        };
+      });
+      return map;
+    }
+
+    async function normalizeRecords(data) {
       const rows = [];
       const tarih = data.dateLabel || data.updatedAt || '-';
       const unit = data.unit || 'kg';
       const currency = data.currency || 'TRY';
-      const cache = loadPriceCache();
-      let cacheChanged = false;
+      const cache = await loadPriceCacheFromDB();
+      const updatesToSave = [];
 
       if (data && data.products && typeof data.products === 'object') {
         Object.entries(data.products).forEach(([prodKey, prodObj]) => {
@@ -279,19 +304,20 @@
             const isValidMin = Number.isFinite(rawMin) && rawMin > 0;
             const isValidMax = Number.isFinite(rawMax) && rawMax > 0;
 
-            // Sıfır veya geçersiz gelirse önceki geçerli fiyatı koru
             const minVal = isValidMin ? rawMin : (prev.min || 0);
             const maxVal = isValidMax ? rawMax : (prev.max || 0);
             const korundu = (!isValidMin && prev.min > 0) || (!isValidMax && prev.max > 0);
 
-            // Yeni geçerli değer varsa hafızayı güncelle
             if (isValidMin || isValidMax) {
-              cache[cacheId] = {
-                min: isValidMin ? rawMin : (prev.min || 0),
-                max: isValidMax ? rawMax : (prev.max || 0),
-                tarih: tarih
-              };
-              cacheChanged = true;
+              updatesToSave.push({
+                cache_id: cacheId,
+                urun,
+                il_key: ilKey,
+                min_fiyat: minVal,
+                max_fiyat: maxVal,
+                tarih,
+                updated_at: new Date().toISOString()
+              });
             }
 
             const hasPrice = minVal > 0 || maxVal > 0;
@@ -314,8 +340,8 @@
         });
       }
 
-      if (cacheChanged) {
-        savePriceCache(cache);
+      if (updatesToSave.length) {
+        await db.from('hal_fiyat_hafiza').upsert(updatesToSave);
       }
 
       return rows;
@@ -329,13 +355,13 @@
         status.textContent = 'Durum: Geçerli bir JSON bağlantısı gir.';
         return;
       }
-      localStorage.setItem(URL_KEY, url);
+      await saveJsonUrl(url);
       status.textContent = 'Durum: Veri çekiliyor...';
       try {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
-        priceRecords = normalizeRecords(json);
+        priceRecords = await normalizeRecords(json);
         renderPrices();
         status.textContent = 'Durum: ' + priceRecords.length + ' satır yüklendi (Güncelleme: ' + (json.dateLabel || '-') + ').';
       } catch (err) {
@@ -364,35 +390,56 @@
       ).join('');
     }
 
-    function loadParseller() {
-      const list = JSON.parse(localStorage.getItem(PARSEL_KEY) || '[]');
+    async function loadParseller() {
       const tbody = document.getElementById('parsel-rows');
-      if (!list.length) {
+      const { data, error } = await db
+        .from('parseller')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="3" class="meta">Parseller yüklenemedi: ${error.message}</td></tr>`;
+        return;
+      }
+      if (!data || !data.length) {
         tbody.innerHTML = '<tr><td colspan="3" class="meta">Henüz parsel kaydı yok.</td></tr>';
         return;
       }
-      tbody.innerHTML = list.map(p =>
-        `<tr><td>${p.adi}</td><td>${p.urun}</td><td>${p.not}</td></tr>`
+      tbody.innerHTML = data.map(p =>
+        `<tr><td>${p.adi}</td><td>${p.urun}</td><td>${p.not_metni || ''}</td></tr>`
       ).join('');
     }
 
-    function addParsel() {
+    async function addParsel() {
       const adi = document.getElementById('parsel-adi').value.trim();
       const urun = document.getElementById('parsel-urun').value;
       const not = document.getElementById('parsel-not').value.trim();
       if (!adi) return;
-      const list = JSON.parse(localStorage.getItem(PARSEL_KEY) || '[]');
-      list.unshift({ adi, urun, not });
-      localStorage.setItem(PARSEL_KEY, JSON.stringify(list));
+
+      const { error } = await db
+        .from('parseller')
+        .insert([{ adi, urun, not_metni: not }]);
+
+      if (error) {
+        alert('Kayıt eklenemedi: ' + error.message);
+        return;
+      }
+
       document.getElementById('parsel-adi').value = '';
       document.getElementById('parsel-not').value = '';
       loadParseller();
     }
 
-    const savedUrl = localStorage.getItem(URL_KEY);
-    if (savedUrl) document.getElementById('json-url').value = savedUrl;
-    loadParseller();
-    saveAndFetch();
+    async function initApp() {
+      const savedUrl = await loadJsonUrl();
+      if (savedUrl) {
+        document.getElementById('json-url').value = savedUrl;
+        await saveAndFetch();
+      }
+      await loadParseller();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
