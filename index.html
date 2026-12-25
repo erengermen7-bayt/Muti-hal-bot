@@ -104,6 +104,7 @@
     .bento-blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
     .bento-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
     .bento-slate { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+    .bento-purple { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
     .bento-dark { background: linear-gradient(135deg, #1e293b, #334155); }
 
     .bento-icon { font-size: 1.7rem; margin-bottom: 8px; }
@@ -127,6 +128,79 @@
       .bento-value { font-size: 1.35rem; }
       .bento-stats-row { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px; }
       .bento-stat strong { font-size: 1rem; }
+    }
+
+    /* Takvim & Günlük Özet */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .cal-nav-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-day-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 6px;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      position: relative;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .cal-cell:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .cal-cell.empty { border: none; background: transparent; cursor: default; }
+    .cal-cell.today { border-color: #1d4ed8; background: #eff6ff; color: #1d4ed8; }
+    .cal-cell.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      margin-top: 3px;
+    }
+    .cal-cell.selected .cal-dot { background: #fff; }
+    .plan-item {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    .journal-history-item {
+      border-left: 3px solid var(--accent);
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
     }
 
     /* Hava Durumu Kartları */
@@ -200,14 +274,8 @@
       background: #e2e8f0;
       color: #334155;
     }
-    .wind-lodos {
-      background: #ffedd5;
-      color: #c2410c;
-    }
-    .wind-poyraz {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
+    .wind-lodos { background: #ffedd5; color: #c2410c; }
+    .wind-poyraz { background: #dbeafe; color: #1d4ed8; }
     .forecast-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -250,10 +318,7 @@
       font-weight: 700;
       font-size: 0.76rem;
     }
-    .dry-pill {
-      color: var(--muted);
-      font-size: 0.76rem;
-    }
+    .dry-pill { color: var(--muted); font-size: 0.76rem; }
 
     .card {
       background: var(--card);
@@ -269,11 +334,12 @@
       margin-top: 10px;
       align-items: center;
     }
-    input, select, button.action {
+    input, select, button.action, textarea {
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       font-size: 0.95rem;
+      font-family: inherit;
     }
     input, select { flex: 1; min-width: 150px; background: #fff; }
     button.action {
@@ -514,6 +580,7 @@
 
   <nav>
     <button id="tab-ana" class="active" onclick="switchTab('ana')">🏠 Ana Menü</button>
+    <button id="tab-gunluk" onclick="switchTab('gunluk')">📓 Günlük &amp; Takvim</button>
     <button id="tab-saha" onclick="switchTab('saha')">🌱 Saha / Parsel</button>
     <button id="tab-hava" onclick="switchTab('hava')">🌤️ Hava Durumu</button>
     <button id="tab-piyasa" onclick="switchTab('piyasa')">📊 Hal Fiyatları</button>
@@ -542,6 +609,16 @@
               <small>Müstahsil</small>
               <strong id="bento-total-mustahsil">—</strong>
             </div>
+          </div>
+        </div>
+
+        <!-- Günlük & Takvim Kartı -->
+        <div class="bento-card bento-purple bento-wide" onclick="switchTab('gunluk')">
+          <div class="bento-icon">📓</div>
+          <div>
+            <div class="bento-label">Kişisel İş Günlüğü &amp; Planlama</div>
+            <div class="bento-value" id="bento-plan-today">Takvim &amp; Günlük Özet</div>
+            <div class="bento-sub" id="bento-plan-sub">Bugünün notlarını yaz veya ileriki günlere plan ekle</div>
           </div>
         </div>
 
@@ -584,6 +661,57 @@
             <div class="bento-sub">Harita, not ve fotoğraf</div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- GÜNLÜK ÖZET & TAKVİM PLANLAMA -->
+    <section id="panel-gunluk" class="panel">
+      <!-- Günlük Özet -->
+      <div class="card">
+        <div class="list-header" style="margin-bottom:10px;">
+          <strong>📝 Günlük Özet (Ne Yaptım / Ne Öğrendim?)</strong>
+          <input id="journal-date" type="date" style="flex:none; min-width:150px;" onchange="loadJournalForSelectedDate()" />
+        </div>
+        <textarea id="journal-text" rows="4" style="width:100%;" placeholder="Bugün yaptıklarını, öğrendiklerini veya önemli notlarını serbestçe yaz..."></textarea>
+        <div class="form-actions">
+          <span id="journal-status" class="meta" style="margin-right:auto;"></span>
+          <button type="button" class="btn-save" onclick="saveJournal()">Günlüğü Kaydet</button>
+        </div>
+      </div>
+
+      <!-- Aylık Takvim & Planlama -->
+      <div class="card">
+        <div class="cal-header">
+          <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">‹ Önceki</button>
+          <strong id="cal-month-label" style="font-size:1.05rem;">—</strong>
+          <button type="button" class="cal-nav-btn" onclick="changeMonth(1)">Sonraki ›</button>
+        </div>
+        <div class="cal-grid" id="cal-day-names">
+          <div class="cal-day-name">Pzt</div>
+          <div class="cal-day-name">Sal</div>
+          <div class="cal-day-name">Çar</div>
+          <div class="cal-day-name">Per</div>
+          <div class="cal-day-name">Cum</div>
+          <div class="cal-day-name">Cmt</div>
+          <div class="cal-day-name">Paz</div>
+        </div>
+        <div class="cal-grid" id="cal-days"></div>
+
+        <!-- Seçili Günün Planları -->
+        <div id="selected-day-box" style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+          <strong id="selected-day-title">Seçili Gün Planları</strong>
+          <div id="selected-day-plans" class="meta">Plan eklemek için takvimden bir güne tıkla.</div>
+          <div class="row" style="margin-top:10px;">
+            <input id="plan-input" type="text" placeholder="Ör: Salihli'ye gidilecek, toplantı var..." />
+            <button type="button" class="action" onclick="addCalendarPlan()">+ Plan Ekle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Geçmiş Günlük Özetler -->
+      <div class="card">
+        <strong>🗂️ Geçmiş Günlük Notları</strong>
+        <div id="journal-history" class="meta">Yükleniyor...</div>
       </div>
     </section>
 
@@ -845,6 +973,11 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let priceRecords = [];
     let weatherCache = {};
+    let journalCache = [];
+    let calendarPlansCache = [];
+    let calCurrentYear = new Date().getFullYear();
+    let calCurrentMonth = new Date().getMonth();
+    let selectedCalDate = new Date().toISOString().slice(0, 10);
 
     const CITY_LABELS = {
       manisa: 'Manisa',
@@ -925,6 +1058,152 @@
       card.style.display = 'block';
       btn.textContent = '✕ Kapat';
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* GÜNLÜK ÖZET & TAKVİM */
+    async function loadJournalAndPlans() {
+      const { data: jData } = await db
+        .from('gunluk_ozet')
+        .select('*')
+        .order('tarih', { ascending: false });
+      journalCache = jData || [];
+
+      const { data: pData } = await db
+        .from('takvim_plan')
+        .select('*')
+        .order('tarih', { ascending: true });
+      calendarPlansCache = pData || [];
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayPlans = calendarPlansCache.filter(p => p.tarih === todayStr);
+      const bTitle = document.getElementById('bento-plan-today');
+      const bSub = document.getElementById('bento-plan-sub');
+      if (todayPlans.length > 0) {
+        bTitle.textContent = `Bugün ${todayPlans.length} Plan Var`;
+        bSub.textContent = todayPlans.map(p => p.icerik).join(' • ');
+      } else {
+        bTitle.textContent = 'Takvim & Günlük Özet';
+        bSub.textContent = 'Bugün planlı iş yok • Not eklemek için tıkla';
+      }
+
+      document.getElementById('journal-date').value = todayStr;
+      loadJournalForSelectedDate();
+      renderJournalHistory();
+      renderCalendar();
+      renderSelectedDayPlans();
+    }
+
+    function loadJournalForSelectedDate() {
+      const dateVal = document.getElementById('journal-date').value;
+      const entry = journalCache.find(j => j.tarih === dateVal);
+      document.getElementById('journal-text').value = entry ? entry.icerik : '';
+      document.getElementById('journal-status').textContent = entry ? 'Kayıtlı not yüklendi.' : 'Bu tarih için henüz not yok.';
+    }
+
+    async function saveJournal() {
+      const tarih = document.getElementById('journal-date').value;
+      const icerik = document.getElementById('journal-text').value.trim();
+      const status = document.getElementById('journal-status');
+      if (!tarih || !icerik) {
+        status.textContent = 'Lütfen tarih ve not yaz.';
+        return;
+      }
+      const { error } = await db
+        .from('gunluk_ozet')
+        .upsert({ tarih, icerik, updated_at: new Date().toISOString() }, { onConflict: 'tarih' });
+      if (error) {
+        status.textContent = 'Kaydedilemedi: ' + error.message;
+        return;
+      }
+      status.textContent = 'Kaydedildi ✓';
+      await loadJournalAndPlans();
+    }
+
+    function renderJournalHistory() {
+      const el = document.getElementById('journal-history');
+      if (!journalCache.length) {
+        el.innerHTML = 'Henüz kaydedilmiş günlük notu yok.';
+        return;
+      }
+      el.innerHTML = journalCache.map(j => {
+        const dObj = new Date(j.tarih + 'T00:00:00');
+        const label = dObj.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' });
+        return `<div class="journal-history-item"><strong>${label}</strong>\n${j.icerik}</div>`;
+      }).join('');
+    }
+
+    function changeMonth(delta) {
+      calCurrentMonth += delta;
+      if (calCurrentMonth < 0) {
+        calCurrentMonth = 11;
+        calCurrentYear--;
+      } else if (calCurrentMonth > 11) {
+        calCurrentMonth = 0;
+        calCurrentYear++;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const label = new Date(calCurrentYear, calCurrentMonth, 1)
+        .toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+      document.getElementById('cal-month-label').textContent = label.charAt(0).toUpperCase() + label.slice(1);
+
+      const firstDay = new Date(calCurrentYear, calCurrentMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Pazartesi = 0
+      const daysInMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0).getDate();
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      const planDates = new Set(calendarPlansCache.map(p => p.tarih));
+      let html = '';
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(calCurrentMonth + 1).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const dateStr = `${calCurrentYear}-${mm}-${dd}`;
+        const cls = ['cal-cell'];
+        if (dateStr === todayStr) cls.push('today');
+        if (dateStr === selectedCalDate) cls.push('selected');
+        const dot = planDates.has(dateStr) ? '<span class="cal-dot"></span>' : '';
+        html += `<div class="${cls.join(' ')}" onclick="selectCalDate('${dateStr}')">${d}${dot}</div>`;
+      }
+      document.getElementById('cal-days').innerHTML = html;
+    }
+
+    function selectCalDate(dateStr) {
+      selectedCalDate = dateStr;
+      renderCalendar();
+      renderSelectedDayPlans();
+    }
+
+    function renderSelectedDayPlans() {
+      const dObj = new Date(selectedCalDate + 'T00:00:00');
+      const label = dObj.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' });
+      document.getElementById('selected-day-title').textContent = `📅 ${label} Planları`;
+      const items = calendarPlansCache.filter(p => p.tarih === selectedCalDate);
+      const container = document.getElementById('selected-day-plans');
+      if (!items.length) {
+        container.innerHTML = 'Bu gün için eklenmiş plan yok.';
+        return;
+      }
+      container.innerHTML = items.map(p => `<div class="plan-item">• ${p.icerik}</div>`).join('');
+    }
+
+    async function addCalendarPlan() {
+      const input = document.getElementById('plan-input');
+      const icerik = input.value.trim();
+      if (!icerik) return;
+      const { error } = await db
+        .from('takvim_plan')
+        .insert([{ tarih: selectedCalDate, icerik }]);
+      if (error) {
+        alert('Plan eklenemedi: ' + error.message);
+        return;
+      }
+      input.value = '';
+      await loadJournalAndPlans();
     }
 
     async function calculateGDD(parsel) {
@@ -1556,6 +1835,7 @@
         await saveAndFetch();
       }
       await loadParseller();
+      await loadJournalAndPlans();
     }
 
     initApp();
