@@ -129,6 +129,72 @@
       .bento-stat strong { font-size: 1rem; }
     }
 
+    /* Hava Durumu Kartları */
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .weather-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .weather-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .weather-temp {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      line-height: 1;
+    }
+    .weather-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+      padding: 10px;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--ink);
+    }
+    .frost-badge {
+      display: inline-block;
+      margin-top: 6px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .forecast-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .forecast-day {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 0.74rem;
+    }
+    .forecast-day strong { display: block; color: var(--ink); margin-bottom: 2px; }
+    .forecast-day .f-icon { font-size: 1.1rem; margin: 2px 0; display: block; }
+    .forecast-day .f-min { color: #1d4ed8; font-weight: 600; }
+    .forecast-day .f-max { color: #b91c1c; font-weight: 600; }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -383,6 +449,7 @@
   <nav>
     <button id="tab-ana" class="active" onclick="switchTab('ana')">🏠 Ana Menü</button>
     <button id="tab-saha" onclick="switchTab('saha')">🌱 Saha / Parsel</button>
+    <button id="tab-hava" onclick="switchTab('hava')">🌤️ Hava Durumu</button>
     <button id="tab-piyasa" onclick="switchTab('piyasa')">📊 Hal Fiyatları</button>
   </nav>
 
@@ -422,13 +489,13 @@
           </div>
         </div>
 
-        <!-- Hava Durumu (2. Adımda Open-Meteo bağlanacak) -->
-        <div class="bento-card bento-blue" onclick="switchTab('saha')">
-          <div class="bento-icon">🌤️</div>
+        <!-- Hava Durumu (Canlı Open-Meteo) -->
+        <div class="bento-card bento-blue" onclick="switchTab('hava')">
+          <div class="bento-icon" id="bento-weather-icon">🌤️</div>
           <div>
             <div class="bento-label">Hava Durumu</div>
-            <div class="bento-value">Yakında</div>
-            <div class="bento-sub">Open-Meteo canlı tahmin</div>
+            <div class="bento-value" id="bento-weather-temp">—</div>
+            <div class="bento-sub" id="bento-weather-sub">Parsel tahminleri yükleniyor...</div>
           </div>
         </div>
 
@@ -452,6 +519,21 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- HAVA DURUMU (OPEN-METEO) -->
+    <section id="panel-hava" class="panel">
+      <div class="card">
+        <div class="list-header">
+          <div>
+            <strong>Parsel Bazlı Canlı Hava Durumu</strong>
+            <div class="meta">Kaynak: Open-Meteo (koordinatı kayıtlı parseller için otomatik çekilir)</div>
+          </div>
+          <button type="button" class="btn-add-toggle" onclick="loadAllWeather()">🔄 Yenile</button>
+        </div>
+        <div id="weather-status" class="meta">Durum: Bekleniyor...</div>
+      </div>
+      <div id="weather-grid" class="weather-grid"></div>
     </section>
 
     <!-- HAL FİYATLARI -->
@@ -677,6 +759,18 @@
       istanbul: 'İstanbul'
     };
 
+    function getWeatherEmoji(code) {
+      if (code === 0) return '☀️';
+      if (code === 1 || code === 2) return '⛅';
+      if (code === 3) return '☁️';
+      if (code >= 45 && code <= 48) return '🌫️';
+      if (code >= 51 && code <= 67) return '🌧️';
+      if (code >= 71 && code <= 77) return '❄️';
+      if (code >= 80 && code <= 82) return '🌦️';
+      if (code >= 95) return '⛈️';
+      return '🌤️';
+    }
+
     function updateLiveDate() {
       const now = new Date();
       const formatted = now.toLocaleDateString('tr-TR', {
@@ -714,6 +808,110 @@
       card.style.display = 'block';
       btn.textContent = '✕ Kapat';
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function loadAllWeather() {
+      const grid = document.getElementById('weather-grid');
+      const status = document.getElementById('weather-status');
+      const bIcon = document.getElementById('bento-weather-icon');
+      const bTemp = document.getElementById('bento-weather-temp');
+      const bSub = document.getElementById('bento-weather-sub');
+
+      const withCoords = parsellerCache.filter(p => p.enlem && p.boylam);
+      if (!withCoords.length) {
+        status.textContent = 'Durum: Koordinatı kayıtlı parsel bulunamadı. Parsel eklerken konum eklersen tahminler burada görünür.';
+        grid.innerHTML = '';
+        bTemp.textContent = 'Konum Yok';
+        bSub.textContent = 'Parsellere koordinat ekleyin';
+        return;
+      }
+
+      status.textContent = `Durum: ${withCoords.length} parsel için Open-Meteo verisi çekiliyor...`;
+      grid.innerHTML = '';
+
+      let frostCount = 0;
+      let firstCardSet = false;
+
+      for (const p of withCoords) {
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.enlem}&longitude=${p.boylam}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=5`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+
+          const cur = data.current || {};
+          const daily = data.daily || {};
+          const tempNow = Math.round(cur.temperature_2m ?? 0);
+          const emoji = getWeatherEmoji(cur.weather_code);
+          const hum = cur.relative_humidity_2m ?? '-';
+          const wind = Math.round(cur.wind_speed_10m ?? 0);
+          const precip = cur.precipitation ?? 0;
+
+          const minTemps = daily.temperature_2m_min || [];
+          const hasFrostRisk = minTemps.some(t => Number(t) <= 2);
+          if (hasFrostRisk) frostCount++;
+
+          if (!firstCardSet) {
+            bIcon.textContent = emoji;
+            bTemp.textContent = `${tempNow}°C`;
+            bSub.textContent = hasFrostRisk
+              ? `⚠️ Zirai don riski (${p.adi})`
+              : `${p.adi} • Nem %${hum}`;
+            firstCardSet = true;
+          }
+
+          const forecastHtml = (daily.time || []).slice(0, 5).map((dateStr, idx) => {
+            const dObj = new Date(dateStr + 'T00:00:00');
+            const gun = dObj.toLocaleDateString('tr-TR', { weekday: 'short' });
+            const fEmoji = getWeatherEmoji(daily.weather_code?.[idx]);
+            const tMax = Math.round(daily.temperature_2m_max?.[idx] ?? 0);
+            const tMin = Math.round(daily.temperature_2m_min?.[idx] ?? 0);
+            const rain = Number(daily.precipitation_sum?.[idx] ?? 0).toFixed(1);
+            return `
+              <div class="forecast-day">
+                <strong>${gun}</strong>
+                <span class="f-icon">${fEmoji}</span>
+                <div><span class="f-max">${tMax}°</span> / <span class="f-min">${tMin}°</span></div>
+                <div style="color:var(--muted); margin-top:2px;">${rain}mm</div>
+              </div>
+            `;
+          }).join('');
+
+          const yer = [p.sehir, p.mevki].filter(Boolean).join(' / ') || 'Konum kayıtlı';
+          grid.innerHTML += `
+            <div class="weather-card">
+              <div class="weather-top">
+                <div>
+                  <div class="parsel-card-title">${p.adi} <span class="badge-urun">${p.urun}</span></div>
+                  <div class="meta" style="margin-top:4px;">${yer}</div>
+                  ${hasFrostRisk ? '<div class="frost-badge">❄️ Zirai Don Riski (≤ 2°C)</div>' : ''}
+                </div>
+                <div class="weather-temp">${emoji} ${tempNow}°C</div>
+              </div>
+              <div class="weather-meta">
+                <span>💧 Nem: <strong>%${hum}</strong></span>
+                <span>💨 Rüzgâr: <strong>${wind} km/sa</strong></span>
+                <span>🌧️ Yağış: <strong>${precip} mm</strong></span>
+              </div>
+              <div class="forecast-row">${forecastHtml}</div>
+            </div>
+          `;
+        } catch (err) {
+          grid.innerHTML += `
+            <div class="weather-card">
+              <strong>${p.adi}</strong>
+              <div class="meta">Hava durumu alınamadı: ${err.message}</div>
+            </div>
+          `;
+        }
+      }
+
+      status.textContent = frostCount > 0
+        ? `Durum: ${withCoords.length} parsel güncellendi. ${frostCount} parselde zirai don riski (≤ 2°C) var!`
+        : `Durum: ${withCoords.length} parsel için güncel Open-Meteo tahminleri yüklendi.`;
+      if (frostCount > 0) {
+        bSub.textContent = `⚠️ ${frostCount} parselde don riski`;
+      }
     }
 
     function formatCityLabel(cityKey) {
@@ -905,6 +1103,7 @@
       }
       parsellerCache = data || [];
       updateBentoSummary();
+      loadAllWeather();
 
       if (!parsellerCache.length) {
         container.innerHTML = '<div class="meta">Henüz parsel kaydı yok.</div>';
