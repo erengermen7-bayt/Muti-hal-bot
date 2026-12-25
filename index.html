@@ -438,7 +438,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
     }
     .gdd-card {
       border: 1px solid var(--border);
@@ -449,6 +449,12 @@
     }
     .gdd-card small { color: var(--muted); display: block; font-size: 11px; }
     .gdd-card strong { font-size: 18px; color: var(--accent); }
+    .gdd-note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 14px;
+    }
     .detail-photo {
       width: 100%;
       max-height: 240px;
@@ -791,6 +797,7 @@
               <strong id="det-gdd-hourly">—</strong>
             </div>
           </div>
+          <div id="det-gdd-note" class="gdd-note">Ekim tarihi ve koordinat kayıtlıysa otomatik hesaplanır.</div>
 
           <div class="field" style="margin-bottom:12px;">
             <label for="det-not">Parsel Notları</label>
@@ -826,6 +833,16 @@
       izmir: 'İzmir',
       bursa: 'Bursa',
       istanbul: 'İstanbul'
+    };
+
+    const BASE_TEMPS = {
+      'Ispanak': 2,
+      'Bezelye': 4,
+      'Brokoli': 5,
+      'Karnabahar': 5,
+      'Brüksel Lahanası': 5,
+      'Patates': 7,
+      'Soğan': 7
     };
 
     function getWeatherEmoji(code) {
@@ -877,6 +894,75 @@
       card.style.display = 'block';
       btn.textContent = '✕ Kapat';
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function calculateGDD(parsel) {
+      const elClassic = document.getElementById('det-gdd-classic');
+      const elHourly = document.getElementById('det-gdd-hourly');
+      const elNote = document.getElementById('det-gdd-note');
+
+      if (!parsel.ekim_tarihi) {
+        elClassic.textContent = 'Tarih Yok';
+        elHourly.textContent = 'Tarih Yok';
+        elNote.textContent = 'GDD hesabı için ekim tarihini girip kaydet.';
+        return;
+      }
+      if (!parsel.enlem || !parsel.boylam) {
+        elClassic.textContent = 'Konum Yok';
+        elHourly.textContent = 'Konum Yok';
+        elNote.textContent = 'GDD hesabı için parsel koordinatı (enlem/boylam) gerekli.';
+        return;
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (parsel.ekim_tarihi > todayStr) {
+        elClassic.textContent = '0';
+        elHourly.textContent = '0';
+        elNote.textContent = 'Ekim tarihi henüz gelmedi.';
+        return;
+      }
+
+      const tBase = BASE_TEMPS[parsel.urun] ?? 5;
+      elClassic.textContent = 'Hesaplanıyor…';
+      elHourly.textContent = 'Hesaplanıyor…';
+      elNote.textContent = `Eşik sıcaklık (Tbase): ${tBase}°C • Open-Meteo geçmiş verisi çekiliyor…`;
+
+      try {
+        const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${parsel.enlem}&longitude=${parsel.boylam}&start_date=${parsel.ekim_tarihi}&end_date=${todayStr}&daily=temperature_2m_max,temperature_2m_min&hourly=temperature_2m&timezone=auto`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        let classicGdd = 0;
+        const maxArr = data.daily?.temperature_2m_max || [];
+        const minArr = data.daily?.temperature_2m_min || [];
+        let validDays = 0;
+
+        for (let i = 0; i < maxArr.length; i++) {
+          const tMax = maxArr[i];
+          const tMin = minArr[i];
+          if (tMax == null || tMin == null) continue;
+          const avg = (Number(tMax) + Number(tMin)) / 2;
+          classicGdd += Math.max(0, avg - tBase);
+          validDays++;
+        }
+
+        let hourlyGdd = 0;
+        const hrArr = data.hourly?.temperature_2m || [];
+        for (let i = 0; i < hrArr.length; i++) {
+          const tHr = hrArr[i];
+          if (tHr == null) continue;
+          hourlyGdd += Math.max(0, Number(tHr) - tBase) / 24;
+        }
+
+        elClassic.textContent = `${Math.round(classicGdd)} GDD`;
+        elHourly.textContent = `${Math.round(hourlyGdd)} GDD`;
+        elNote.textContent = `${parsel.ekim_tarihi} → bugüne (${validDays} gün) • Tbase: ${tBase}°C`;
+      } catch (err) {
+        elClassic.textContent = 'Hata';
+        elHourly.textContent = 'Hata';
+        elNote.textContent = `GDD verisi alınamadı: ${err.message}`;
+      }
     }
 
     function openHourlyModal(parselId) {
@@ -1338,8 +1424,6 @@
         : '-';
 
       document.getElementById('det-not').value = p.not_metni || '';
-      document.getElementById('det-gdd-classic').textContent = 'Yakında';
-      document.getElementById('det-gdd-hourly').textContent = 'Yakında';
 
       const img = document.getElementById('det-foto-preview');
       if (p.foto_url) {
@@ -1350,6 +1434,8 @@
       }
       document.getElementById('det-foto-input').value = '';
       document.getElementById('detail-modal').classList.add('open');
+
+      calculateGDD(p);
     }
 
     function closeDetail() {
