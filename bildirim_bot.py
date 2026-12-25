@@ -6,6 +6,7 @@ from datetime import datetime, timezone, timedelta
 SUPABASE_URL = "https://itlbyruapabftiusjfng.supabase.co"
 SUPABASE_ANON_KEY = "sb_publishable_6hCNjUekJY_QoKS4ux5aDA_FGcDo_Xs"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+APP_URL = "https://erengermen7-bayt.github.io/Muti-hal-bot/"
 
 TR_TZ = timezone(timedelta(hours=3))
 TODAY = datetime.now(TR_TZ).strftime("%Y-%m-%d")
@@ -50,6 +51,7 @@ def send_ntfy(title, message, priority="default", tags="seedling"):
             "Title": title,
             "Priority": priority,
             "Tags": tags,
+            "Click": APP_URL,
         },
         method="POST",
     )
@@ -60,7 +62,6 @@ def supabase_get(table, query=""):
     url = f"{SUPABASE_URL}/rest/v1/{table}?select=*{query}"
     headers = {
         "apikey": SUPABASE_ANON_KEY,
-        "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
     }
     return fetch_json(url, headers=headers)
 
