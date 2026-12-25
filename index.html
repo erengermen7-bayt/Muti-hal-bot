@@ -740,12 +740,12 @@
           </div>
         </div>
 
-        <div class="bento-card bento-dark" onclick="openArsivFromMenu()">
-          <div class="bento-icon">📦</div>
+        <div class="bento-card bento-dark" onclick="switchTab('saha')">
+          <div class="bento-icon">📍</div>
           <div>
-            <div class="bento-label">Hasat Geçmişi</div>
-            <div class="bento-value" id="bento-arsiv-count">Arşiv</div>
-            <div class="bento-sub">Tamamlanan hasatlar ve tonajlar</div>
+            <div class="bento-label">Kayıtlar</div>
+            <div class="bento-value">Parsellerim</div>
+            <div class="bento-sub">Harita, not, fotoğraf ve arşiv</div>
           </div>
         </div>
       </div>
@@ -1177,7 +1177,6 @@
 
     function updateBentoSummary() {
       const aktifParseller = parsellerCache.filter(p => !isArchived(p));
-      const arsivCount = parsellerCache.filter(isArchived).length;
       const count = aktifParseller.length;
       const totalDekar = aktifParseller.reduce((sum, p) => sum + (Number(p.dekar) || 0), 0);
       const urunSet = new Set(aktifParseller.map(p => p.urun).filter(Boolean));
@@ -1187,7 +1186,6 @@
       document.getElementById('bento-total-dekar').textContent = `${totalDekar.toFixed(1)} da`;
       document.getElementById('bento-total-urun').textContent = urunSet.size;
       document.getElementById('bento-total-mustahsil').textContent = mustahsilSet.size;
-      document.getElementById('bento-arsiv-count').textContent = `${arsivCount} Arşiv`;
     }
 
     function switchTab(tab) {
@@ -1195,11 +1193,6 @@
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       document.getElementById('panel-' + tab).classList.add('active');
-    }
-
-    function openArsivFromMenu() {
-      switchTab('saha');
-      selectSahaUrun('Arsiv');
     }
 
     function quickAddParsel() {
