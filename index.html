@@ -138,7 +138,7 @@
       align-items: flex-start;
     }
     .urun-sidebar {
-      width: 145px;
+      width: 155px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -165,6 +165,10 @@
       color: #fff;
       border-color: var(--accent);
     }
+    .urun-side-btn.arsiv-btn.active {
+      background: #475569;
+      border-color: #475569;
+    }
     .urun-count {
       font-size: 0.75rem;
       background: rgba(0, 0, 0, 0.08);
@@ -181,8 +185,8 @@
     }
     @media (max-width: 560px) {
       .saha-split { flex-direction: column; }
-      .urun-sidebar { width: 100%; flex-direction: row; }
-      .urun-side-btn { flex: 1; }
+      .urun-sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .urun-side-btn { flex: 1; min-width: 100px; }
     }
 
     /* Takvim & Günlük Özet */
@@ -435,6 +439,15 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
+    .badge-arsiv {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -469,7 +482,7 @@
       white-space: nowrap;
       font-size: 13px;
     }
-    .form-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+    .form-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     .btn-save {
       padding: 10px 24px;
       background: var(--accent);
@@ -480,6 +493,17 @@
       font-size: 14px;
       cursor: pointer;
     }
+    .btn-arsiv {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-arsiv:hover { background: #e2e8f0; }
     .btn-del {
       background: #fee2e2;
       color: #b91c1c;
@@ -489,6 +513,19 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+    }
+    .arsiv-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .arsiv-box-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
     }
     .parsel-list { display: flex; flex-direction: column; gap: 10px; }
     .parsel-card {
@@ -503,6 +540,7 @@
       cursor: pointer;
       transition: border-color .15s, box-shadow .15s;
     }
+    .parsel-card.arsiv-card { background: #f8fafc; border-color: #cbd5e1; }
     .parsel-card:hover {
       border-color: var(--accent);
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
@@ -647,7 +685,7 @@
       <div class="bento-grid">
         <div class="bento-card bento-green bento-wide" onclick="switchTab('saha')">
           <div>
-            <div class="bento-label">Saha Özeti (Supabase Canlı)</div>
+            <div class="bento-label">Aktif Saha Özeti (Supabase Canlı)</div>
             <div class="bento-value" id="bento-total-parsel">Yükleniyor...</div>
           </div>
           <div class="bento-stats-row">
@@ -702,12 +740,12 @@
           </div>
         </div>
 
-        <div class="bento-card bento-dark" onclick="switchTab('saha')">
-          <div class="bento-icon">📍</div>
+        <div class="bento-card bento-dark" onclick="openArsivFromMenu()">
+          <div class="bento-icon">📦</div>
           <div>
-            <div class="bento-label">Kayıtlar</div>
-            <div class="bento-value">Parsellerim</div>
-            <div class="bento-sub">Harita, not ve fotoğraf</div>
+            <div class="bento-label">Hasat Geçmişi</div>
+            <div class="bento-value" id="bento-arsiv-count">Arşiv</div>
+            <div class="bento-sub">Tamamlanan hasatlar ve tonajlar</div>
           </div>
         </div>
       </div>
@@ -926,7 +964,7 @@
 
       <div class="card">
         <div class="list-header">
-          <strong>Kayıtlı Parseller</strong>
+          <strong id="saha-list-title">Kayıtlı Parseller</strong>
           <button type="button" id="btn-toggle-add" class="btn-add-toggle" onclick="toggleAddForm()">＋ Parsel Ekle</button>
         </div>
 
@@ -939,6 +977,10 @@
             <button type="button" id="urun-btn-Bezelye" class="urun-side-btn" onclick="selectSahaUrun('Bezelye')">
               <span>🟢 Bezelye</span>
               <span id="count-Bezelye" class="urun-count">0</span>
+            </button>
+            <button type="button" id="urun-btn-Arsiv" class="urun-side-btn arsiv-btn" onclick="selectSahaUrun('Arsiv')">
+              <span>📦 Arşiv</span>
+              <span id="count-Arsiv" class="urun-count">0</span>
             </button>
           </div>
           <div class="saha-list-area">
@@ -955,6 +997,24 @@
           <div class="modal-header">
             <strong id="det-title" style="font-size:17px;">Parsel Detayı</strong>
             <button type="button" class="modal-close" onclick="closeDetail()">&times;</button>
+          </div>
+
+          <div id="det-arsiv-box" class="arsiv-box" style="display:none;">
+            <div class="arsiv-box-title">📦 Hasat / Arşiv Bilgileri</div>
+            <div class="form-grid" style="margin-top:0;">
+              <div class="field">
+                <label for="det-hasat-tarihi">Hasat Tarihi</label>
+                <input id="det-hasat-tarihi" type="date" />
+              </div>
+              <div class="field">
+                <label for="det-hasat-tonaj">Toplanan Tonaj (Ton)</label>
+                <input id="det-hasat-tonaj" type="number" step="0.1" placeholder="Ör: 18.5" />
+              </div>
+            </div>
+            <div class="field" style="margin-top:8px;">
+              <label for="det-hasat-notu">Hasat Notu</label>
+              <input id="det-hasat-notu" type="text" placeholder="Ör: Kalite iyi, fire düşük..." />
+            </div>
           </div>
 
           <div id="det-info" class="detail-grid">
@@ -1032,8 +1092,11 @@
           </div>
 
           <div class="form-actions" style="justify-content:space-between;">
-            <button type="button" class="btn-del" onclick="deleteCurrentParsel()">Parseli Sil</button>
-            <button type="button" class="btn-save" onclick="saveDetailChanges()">Değişiklikleri Kaydet</button>
+            <button type="button" class="btn-del" onclick="deleteCurrentParsel()">Sil</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btn-archive-toggle" class="btn-arsiv" onclick="toggleArchiveCurrentParsel()">✓ Arşive Al</button>
+              <button type="button" class="btn-save" onclick="saveDetailChanges()">Kaydet</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1072,6 +1135,10 @@
       'Soğan': 7
     };
 
+    function isArchived(p) {
+      return p.durum === 'arsiv';
+    }
+
     function getWindName(deg) {
       if (deg == null || Number.isNaN(Number(deg))) return { name: '-', short: '-', cls: '' };
       const d = ((Number(deg) % 360) + 360) % 360;
@@ -1109,15 +1176,18 @@
     }
 
     function updateBentoSummary() {
-      const count = parsellerCache.length;
-      const totalDekar = parsellerCache.reduce((sum, p) => sum + (Number(p.dekar) || 0), 0);
-      const urunSet = new Set(parsellerCache.map(p => p.urun).filter(Boolean));
-      const mustahsilSet = new Set(parsellerCache.map(p => (p.mustahsil || '').trim()).filter(Boolean));
+      const aktifParseller = parsellerCache.filter(p => !isArchived(p));
+      const arsivCount = parsellerCache.filter(isArchived).length;
+      const count = aktifParseller.length;
+      const totalDekar = aktifParseller.reduce((sum, p) => sum + (Number(p.dekar) || 0), 0);
+      const urunSet = new Set(aktifParseller.map(p => p.urun).filter(Boolean));
+      const mustahsilSet = new Set(aktifParseller.map(p => (p.mustahsil || '').trim()).filter(Boolean));
 
-      document.getElementById('bento-total-parsel').textContent = `${count} Parsel Kayıtlı`;
+      document.getElementById('bento-total-parsel').textContent = `${count} Aktif Parsel`;
       document.getElementById('bento-total-dekar').textContent = `${totalDekar.toFixed(1)} da`;
       document.getElementById('bento-total-urun').textContent = urunSet.size;
       document.getElementById('bento-total-mustahsil').textContent = mustahsilSet.size;
+      document.getElementById('bento-arsiv-count').textContent = `${arsivCount} Arşiv`;
     }
 
     function switchTab(tab) {
@@ -1127,13 +1197,20 @@
       document.getElementById('panel-' + tab).classList.add('active');
     }
 
+    function openArsivFromMenu() {
+      switchTab('saha');
+      selectSahaUrun('Arsiv');
+    }
+
     function quickAddParsel() {
       switchTab('saha');
       const card = document.getElementById('new-parsel-card');
       const btn = document.getElementById('btn-toggle-add');
       card.style.display = 'block';
       btn.textContent = '✕ Kapat';
-      document.getElementById('parsel-urun').value = activeSahaUrun;
+      if (activeSahaUrun === 'Ispanak' || activeSahaUrun === 'Bezelye') {
+        document.getElementById('parsel-urun').value = activeSahaUrun;
+      }
       toggleNewBezelyeFields();
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -1157,6 +1234,9 @@
       document.querySelectorAll('.urun-side-btn').forEach(b => b.classList.remove('active'));
       const activeBtn = document.getElementById('urun-btn-' + urun);
       if (activeBtn) activeBtn.classList.add('active');
+      document.getElementById('saha-list-title').textContent = urun === 'Arsiv'
+        ? 'Hasat Arşivi (Tamamlananlar)'
+        : 'Kayıtlı Parseller';
       renderParseller();
     }
 
@@ -1324,8 +1404,11 @@
         return;
       }
 
-      const todayStr = new Date().toISOString().slice(0, 10);
-      if (parsel.ekim_tarihi > todayStr) {
+      const endStr = (isArchived(parsel) && parsel.hasat_tarihi)
+        ? parsel.hasat_tarihi
+        : new Date().toISOString().slice(0, 10);
+
+      if (parsel.ekim_tarihi > endStr) {
         elClassic.textContent = '0';
         elHourly.textContent = '0';
         elNote.textContent = 'Ekim tarihi henüz gelmedi.';
@@ -1338,7 +1421,7 @@
       elNote.textContent = `Eşik sıcaklık (Tbase): ${tBase}°C • Open-Meteo geçmiş verisi çekiliyor…`;
 
       try {
-        const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${parsel.enlem}&longitude=${parsel.boylam}&start_date=${parsel.ekim_tarihi}&end_date=${todayStr}&daily=temperature_2m_max,temperature_2m_min&hourly=temperature_2m&timezone=auto`;
+        const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${parsel.enlem}&longitude=${parsel.boylam}&start_date=${parsel.ekim_tarihi}&end_date=${endStr}&daily=temperature_2m_max,temperature_2m_min&hourly=temperature_2m&timezone=auto`;
         const res = await fetch(url);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
@@ -1368,8 +1451,8 @@
         elClassic.textContent = `${Math.round(classicGdd)} GDD`;
         elHourly.textContent = `${Math.round(hourlyGdd)} GDD`;
 
-        let noteText = `${parsel.ekim_tarihi} → bugüne (${validDays} gün) • Tbase: ${tBase}°C`;
-        if (parsel.urun === 'Bezelye' && parsel.hedef_gdd) {
+        let noteText = `${parsel.ekim_tarihi} → ${isArchived(parsel) ? 'Hasat (' + endStr + ')' : 'bugüne'} (${validDays} gün) • Tbase: ${tBase}°C`;
+        if (!isArchived(parsel) && parsel.urun === 'Bezelye' && parsel.hedef_gdd) {
           const kalan = Math.round(Number(parsel.hedef_gdd) - hourlyGdd);
           noteText += kalan > 0
             ? ` • Hedefe ${kalan} GDD kaldı`
@@ -1452,16 +1535,16 @@
       const bTemp = document.getElementById('bento-weather-temp');
       const bSub = document.getElementById('bento-weather-sub');
 
-      const withCoords = parsellerCache.filter(p => p.enlem && p.boylam);
+      const withCoords = parsellerCache.filter(p => !isArchived(p) && p.enlem && p.boylam);
       if (!withCoords.length) {
-        status.textContent = 'Durum: Koordinatı kayıtlı parsel bulunamadı. Parsel eklerken konum eklersen tahminler burada görünür.';
+        status.textContent = 'Durum: Koordinatı kayıtlı aktif parsel bulunamadı.';
         grid.innerHTML = '';
         bTemp.textContent = 'Konum Yok';
-        bSub.textContent = 'Parsellere koordinat ekleyin';
+        bSub.textContent = 'Aktif parsellere koordinat ekleyin';
         return;
       }
 
-      status.textContent = `Durum: ${withCoords.length} parsel için Open-Meteo verisi çekiliyor...`;
+      status.textContent = `Durum: ${withCoords.length} aktif parsel için Open-Meteo verisi çekiliyor...`;
       grid.innerHTML = '';
       weatherCache = {};
 
@@ -1734,17 +1817,25 @@
 
     function renderParseller() {
       const container = document.getElementById('parsel-rows');
-      const ispanakCount = parsellerCache.filter(p => p.urun === 'Ispanak').length;
-      const bezelyeCount = parsellerCache.filter(p => p.urun === 'Bezelye').length;
+      const ispanakCount = parsellerCache.filter(p => !isArchived(p) && p.urun === 'Ispanak').length;
+      const bezelyeCount = parsellerCache.filter(p => !isArchived(p) && p.urun === 'Bezelye').length;
+      const arsivCount = parsellerCache.filter(isArchived).length;
       document.getElementById('count-Ispanak').textContent = ispanakCount;
       document.getElementById('count-Bezelye').textContent = bezelyeCount;
+      document.getElementById('count-Arsiv').textContent = arsivCount;
 
-      const filtered = parsellerCache.filter(p => p.urun === activeSahaUrun);
+      const filtered = activeSahaUrun === 'Arsiv'
+        ? parsellerCache.filter(isArchived)
+        : parsellerCache.filter(p => !isArchived(p) && p.urun === activeSahaUrun);
+
       if (!filtered.length) {
-        container.innerHTML = `<div class="meta">Henüz kayıtlı ${activeSahaUrun} parseli yok.</div>`;
+        container.innerHTML = activeSahaUrun === 'Arsiv'
+          ? '<div class="meta">Henüz arşivlenmiş (hasadı tamamlanmış) parsel yok.</div>'
+          : `<div class="meta">Henüz kayıtlı aktif ${activeSahaUrun} parseli yok.</div>`;
         return;
       }
       container.innerHTML = filtered.map(p => {
+        const archived = isArchived(p);
         const konumBtn = (p.enlem && p.boylam)
           ? `<a class="map-badge" href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank" onclick="event.stopPropagation()">📍 Haritada Gör</a>`
           : '';
@@ -1752,11 +1843,21 @@
         const dekarTxt = p.dekar ? `${p.dekar} dekar` : '';
         const mustahsilTxt = p.mustahsil ? `👤 ${p.mustahsil}` : '';
         const cinsTxt = (p.urun === 'Bezelye' && p.cins) ? `• Cins: ${p.cins}` : '';
-        const hedefTxt = (p.urun === 'Bezelye' && p.hedef_gdd) ? `• Hedef: ${p.hedef_gdd} GDD` : '';
+        const hedefTxt = (!archived && p.urun === 'Bezelye' && p.hedef_gdd) ? `• Hedef: ${p.hedef_gdd} GDD` : '';
+        const hasatTxt = archived
+          ? [
+              p.hasat_tarihi ? `📅 Hasat: ${p.hasat_tarihi}` : '',
+              p.hasat_tonaj != null && p.hasat_tonaj !== '' ? `⚖️ ${p.hasat_tonaj} ton` : ''
+            ].filter(Boolean).join(' • ')
+          : '';
+
         return `
-          <div class="parsel-card" onclick="openDetail(${p.id})">
+          <div class="parsel-card ${archived ? 'arsiv-card' : ''}" onclick="openDetail(${p.id})">
             <div>
-              <div class="parsel-card-title">${p.adi} <span class="badge-urun">${p.urun}</span></div>
+              <div class="parsel-card-title">
+                ${p.adi}
+                <span class="${archived ? 'badge-arsiv' : 'badge-urun'}">${p.urun}${archived ? ' • Arşiv' : ''}</span>
+              </div>
               <div class="parsel-card-meta">
                 <span>${yer}</span>
                 ${mustahsilTxt ? `<span>• ${mustahsilTxt}</span>` : ''}
@@ -1764,6 +1865,7 @@
                 ${cinsTxt ? `<span>${cinsTxt}</span>` : ''}
                 ${hedefTxt ? `<span>${hedefTxt}</span>` : ''}
               </div>
+              ${hasatTxt ? `<div class="parsel-card-meta" style="color:#334155; font-weight:600; margin-top:5px;">${hasatTxt}</div>` : ''}
             </div>
             ${konumBtn}
           </div>`;
@@ -1795,7 +1897,9 @@
       card.style.display = isHidden ? 'block' : 'none';
       btn.textContent = isHidden ? '✕ Kapat' : '＋ Parsel Ekle';
       if (isHidden) {
-        document.getElementById('parsel-urun').value = activeSahaUrun;
+        if (activeSahaUrun === 'Ispanak' || activeSahaUrun === 'Bezelye') {
+          document.getElementById('parsel-urun').value = activeSahaUrun;
+        }
         toggleNewBezelyeFields();
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -1836,7 +1940,7 @@
 
       const { error } = await db
         .from('parseller')
-        .insert([{ adi, urun, cins, hedef_gdd, mustahsil, dekar, sehir, mevki, ekim_tarihi, enlem, boylam, not_metni: not }]);
+        .insert([{ adi, urun, cins, hedef_gdd, mustahsil, dekar, sehir, mevki, ekim_tarihi, enlem, boylam, not_metni: not, durum: 'aktif' }]);
 
       if (error) {
         alert('Kayıt eklenemedi: ' + error.message);
@@ -1846,9 +1950,7 @@
       ['parsel-adi','parsel-cins','parsel-hedef-gdd','parsel-mustahsil','parsel-dekar','parsel-sehir','parsel-mevki','parsel-ekim','parsel-koordinat','parsel-not']
         .forEach(id => document.getElementById(id).value = '');
       if (urun === 'Ispanak' || urun === 'Bezelye') {
-        activeSahaUrun = urun;
-        document.querySelectorAll('.urun-side-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById('urun-btn-' + urun).classList.add('active');
+        selectSahaUrun(urun);
       }
       loadParseller();
       toggleAddForm();
@@ -1859,8 +1961,9 @@
       if (!p) return;
       activeParselId = p.id;
       activeFotoData = p.foto_url || null;
+      const archived = isArchived(p);
 
-      document.getElementById('det-title').textContent = `${p.adi} — ${p.urun}`;
+      document.getElementById('det-title').textContent = `${p.adi} — ${p.urun}${archived ? ' (Arşiv)' : ''}`;
       document.getElementById('det-adi').value = p.adi || '';
       document.getElementById('det-urun').value = p.urun || 'Ispanak';
       document.getElementById('det-cins').value = p.cins || '';
@@ -1871,6 +1974,12 @@
       document.getElementById('det-sehir').value = p.sehir || '';
       document.getElementById('det-mevki').value = p.mevki || '';
       document.getElementById('det-ekim').value = p.ekim_tarihi || '';
+
+      document.getElementById('det-hasat-tarihi').value = p.hasat_tarihi || '';
+      document.getElementById('det-hasat-tonaj').value = p.hasat_tonaj ?? '';
+      document.getElementById('det-hasat-notu').value = p.hasat_notu || '';
+      document.getElementById('det-arsiv-box').style.display = archived ? 'block' : 'none';
+      document.getElementById('btn-archive-toggle').textContent = archived ? '↩ Tekrar Aktife Al' : '✓ Arşive Al';
 
       document.getElementById('det-map-link').innerHTML = (p.enlem && p.boylam)
         ? `<a href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank" style="color:var(--accent);font-weight:600;">📍 Haritada Aç</a>`
@@ -1934,6 +2043,10 @@
       const mevki = document.getElementById('det-mevki').value.trim();
       const ekim_tarihi = document.getElementById('det-ekim').value || null;
       const not_metni = document.getElementById('det-not').value.trim();
+      const hasat_tarihi = document.getElementById('det-hasat-tarihi').value || null;
+      const tonajVal = document.getElementById('det-hasat-tonaj').value;
+      const hasat_tonaj = tonajVal !== '' ? Number(tonajVal) : null;
+      const hasat_notu = document.getElementById('det-hasat-notu').value.trim() || null;
 
       if (!adi) {
         alert('Ada / Parsel adı boş olamaz.');
@@ -1942,7 +2055,10 @@
 
       const { error } = await db
         .from('parseller')
-        .update({ adi, urun, cins, hedef_gdd, mustahsil, dekar, sehir, mevki, ekim_tarihi, not_metni, foto_url: activeFotoData })
+        .update({
+          adi, urun, cins, hedef_gdd, mustahsil, dekar, sehir, mevki, ekim_tarihi, not_metni,
+          foto_url: activeFotoData, hasat_tarihi, hasat_tonaj, hasat_notu
+        })
         .eq('id', activeParselId);
 
       if (error) {
@@ -1951,6 +2067,53 @@
       }
       closeDetail();
       loadParseller();
+    }
+
+    async function toggleArchiveCurrentParsel() {
+      if (!activeParselId) return;
+      const p = parsellerCache.find(item => item.id === activeParselId);
+      if (!p) return;
+
+      if (isArchived(p)) {
+        if (!confirm('Bu parseli tekrar aktif listeye almak istiyor musun?')) return;
+        const { error } = await db
+          .from('parseller')
+          .update({ durum: 'aktif' })
+          .eq('id', activeParselId);
+        if (error) {
+          alert('İşlem başarısız: ' + error.message);
+          return;
+        }
+        closeDetail();
+        await loadParseller();
+        return;
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const hasatTarihi = prompt('Hasat tarihi (YYYY-AA-GG):', todayStr);
+      if (hasatTarihi === null) return;
+      const tonajInput = prompt('Toplanan tonaj (Ton) - boş bırakabilirsin:', '');
+      if (tonajInput === null) return;
+      const hasatNotu = prompt('Hasat notu - boş bırakabilirsin:', '');
+      if (hasatNotu === null) return;
+
+      const hasat_tonaj = tonajInput.trim() !== '' ? Number(tonajInput.replace(',', '.')) : null;
+      const { error } = await db
+        .from('parseller')
+        .update({
+          durum: 'arsiv',
+          hasat_tarihi: hasatTarihi.trim() || todayStr,
+          hasat_tonaj: Number.isNaN(hasat_tonaj) ? null : hasat_tonaj,
+          hasat_notu: hasatNotu.trim() || null
+        })
+        .eq('id', activeParselId);
+
+      if (error) {
+        alert('Arşive alınamadı: ' + error.message);
+        return;
+      }
+      closeDetail();
+      await loadParseller();
     }
 
     async function deleteCurrentParsel() {
