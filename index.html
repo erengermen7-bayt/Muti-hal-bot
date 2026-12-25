@@ -130,6 +130,61 @@
       .bento-stat strong { font-size: 1rem; }
     }
 
+    /* Ürün Kategori Seçici (Sol Menü) */
+    .saha-split {
+      display: flex;
+      gap: 14px;
+      margin-top: 12px;
+      align-items: flex-start;
+    }
+    .urun-sidebar {
+      width: 145px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .urun-side-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .urun-side-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .urun-count {
+      font-size: 0.75rem;
+      background: rgba(0, 0, 0, 0.08);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .urun-side-btn.active .urun-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+    .saha-list-area {
+      flex: 1;
+      min-width: 0;
+    }
+    @media (max-width: 560px) {
+      .saha-split { flex-direction: column; }
+      .urun-sidebar { width: 100%; flex-direction: row; }
+      .urun-side-btn { flex: 1; }
+    }
+
     /* Takvim & Günlük Özet */
     .cal-header {
       display: flex;
@@ -435,7 +490,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .parsel-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .parsel-list { display: flex; flex-direction: column; gap: 10px; }
     .parsel-card {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -590,7 +645,6 @@
     <!-- BENTO ANA MENÜ -->
     <section id="panel-ana" class="panel active">
       <div class="bento-grid">
-        <!-- Geniş Özet Kartı -->
         <div class="bento-card bento-green bento-wide" onclick="switchTab('saha')">
           <div>
             <div class="bento-label">Saha Özeti (Supabase Canlı)</div>
@@ -612,7 +666,6 @@
           </div>
         </div>
 
-        <!-- Günlük & Takvim Kartı -->
         <div class="bento-card bento-purple bento-wide" onclick="switchTab('gunluk')">
           <div class="bento-icon">📓</div>
           <div>
@@ -622,7 +675,6 @@
           </div>
         </div>
 
-        <!-- Piyasa & Hal Fiyatları Kartı -->
         <div class="bento-card bento-amber" onclick="switchTab('piyasa')">
           <div class="bento-icon">📊</div>
           <div>
@@ -632,7 +684,6 @@
           </div>
         </div>
 
-        <!-- Hava Durumu (Canlı Open-Meteo) -->
         <div class="bento-card bento-blue" onclick="switchTab('hava')">
           <div class="bento-icon" id="bento-weather-icon">🌤️</div>
           <div>
@@ -642,7 +693,6 @@
           </div>
         </div>
 
-        <!-- Hızlı Parsel Ekle -->
         <div class="bento-card bento-slate" onclick="quickAddParsel()">
           <div class="bento-icon">➕</div>
           <div>
@@ -652,7 +702,6 @@
           </div>
         </div>
 
-        <!-- Tüm Parseller -->
         <div class="bento-card bento-dark" onclick="switchTab('saha')">
           <div class="bento-icon">📍</div>
           <div>
@@ -666,7 +715,6 @@
 
     <!-- GÜNLÜK ÖZET & TAKVİM PLANLAMA -->
     <section id="panel-gunluk" class="panel">
-      <!-- Günlük Özet -->
       <div class="card">
         <div class="list-header" style="margin-bottom:10px;">
           <strong>📝 Günlük Özet (Ne Yaptım / Ne Öğrendim?)</strong>
@@ -679,7 +727,6 @@
         </div>
       </div>
 
-      <!-- Aylık Takvim & Planlama -->
       <div class="card">
         <div class="cal-header">
           <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">‹ Önceki</button>
@@ -697,7 +744,6 @@
         </div>
         <div class="cal-grid" id="cal-days"></div>
 
-        <!-- Seçili Günün Planları -->
         <div id="selected-day-box" style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
           <strong id="selected-day-title">Seçili Gün Planları</strong>
           <div id="selected-day-plans" class="meta">Plan eklemek için takvimden bir güne tıkla.</div>
@@ -708,7 +754,6 @@
         </div>
       </div>
 
-      <!-- Geçmiş Günlük Özetler -->
       <div class="card">
         <strong>🗂️ Geçmiş Günlük Notları</strong>
         <div id="journal-history" class="meta">Yükleniyor...</div>
@@ -729,7 +774,6 @@
       </div>
       <div id="weather-grid" class="weather-grid"></div>
 
-      <!-- Saatlik Hava Durumu Detay Penceresi -->
       <div id="hourly-modal" class="modal-backdrop" onclick="if(event.target===this) closeHourlyModal()">
         <div class="modal-box">
           <div class="modal-header">
@@ -823,7 +867,7 @@
           </div>
           <div class="field">
             <label for="parsel-urun">Bitki / Ürün</label>
-            <select id="parsel-urun">
+            <select id="parsel-urun" onchange="toggleNewBezelyeFields()">
               <option value="Ispanak">Ispanak</option>
               <option value="Bezelye">Bezelye</option>
               <option value="Brokoli">Brokoli</option>
@@ -832,6 +876,14 @@
               <option value="Patates">Patates</option>
               <option value="Soğan">Soğan</option>
             </select>
+          </div>
+          <div class="field new-bezelye-only" style="display:none;">
+            <label for="parsel-cins">Cins / Çeşit (Bezelye)</label>
+            <input id="parsel-cins" type="text" placeholder="Ör: Rondo, Utrillo..." />
+          </div>
+          <div class="field new-bezelye-only" style="display:none;">
+            <label for="parsel-hedef-gdd">Hedef GDD (Bezelye)</label>
+            <input id="parsel-hedef-gdd" type="number" step="1" placeholder="Ör: 750" />
           </div>
           <div class="field">
             <label for="parsel-mustahsil">Müstahsil Adı</label>
@@ -877,8 +929,23 @@
           <strong>Kayıtlı Parseller</strong>
           <button type="button" id="btn-toggle-add" class="btn-add-toggle" onclick="toggleAddForm()">＋ Parsel Ekle</button>
         </div>
-        <div id="parsel-rows" class="parsel-list">
-          <div class="meta">Yükleniyor...</div>
+
+        <div class="saha-split">
+          <div class="urun-sidebar">
+            <button type="button" id="urun-btn-Ispanak" class="urun-side-btn active" onclick="selectSahaUrun('Ispanak')">
+              <span>🌿 Ispanak</span>
+              <span id="count-Ispanak" class="urun-count">0</span>
+            </button>
+            <button type="button" id="urun-btn-Bezelye" class="urun-side-btn" onclick="selectSahaUrun('Bezelye')">
+              <span>🟢 Bezelye</span>
+              <span id="count-Bezelye" class="urun-count">0</span>
+            </button>
+          </div>
+          <div class="saha-list-area">
+            <div id="parsel-rows" class="parsel-list">
+              <div class="meta">Yükleniyor...</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -897,7 +964,7 @@
             </div>
             <div class="field">
               <label for="det-urun">Bitki / Ürün</label>
-              <select id="det-urun">
+              <select id="det-urun" onchange="toggleDetailBezelyeFields()">
                 <option value="Ispanak">Ispanak</option>
                 <option value="Bezelye">Bezelye</option>
                 <option value="Brokoli">Brokoli</option>
@@ -906,6 +973,14 @@
                 <option value="Patates">Patates</option>
                 <option value="Soğan">Soğan</option>
               </select>
+            </div>
+            <div class="field det-bezelye-only" style="display:none;">
+              <label for="det-cins">Cins / Çeşit (Bezelye)</label>
+              <input id="det-cins" type="text" placeholder="Ör: Rondo, Utrillo..." />
+            </div>
+            <div class="field det-bezelye-only" style="display:none;">
+              <label for="det-hedef-gdd">Hedef GDD (Bezelye)</label>
+              <input id="det-hedef-gdd" type="number" step="1" placeholder="Ör: 750" />
             </div>
             <div class="field">
               <label for="det-mustahsil">Müstahsil Adı</label>
@@ -978,6 +1053,7 @@
     let calCurrentYear = new Date().getFullYear();
     let calCurrentMonth = new Date().getMonth();
     let selectedCalDate = new Date().toISOString().slice(0, 10);
+    let activeSahaUrun = 'Ispanak';
 
     const CITY_LABELS = {
       manisa: 'Manisa',
@@ -1057,7 +1133,31 @@
       const btn = document.getElementById('btn-toggle-add');
       card.style.display = 'block';
       btn.textContent = '✕ Kapat';
+      document.getElementById('parsel-urun').value = activeSahaUrun;
+      toggleNewBezelyeFields();
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleNewBezelyeFields() {
+      const isBezelye = document.getElementById('parsel-urun').value === 'Bezelye';
+      document.querySelectorAll('.new-bezelye-only').forEach(el => {
+        el.style.display = isBezelye ? 'flex' : 'none';
+      });
+    }
+
+    function toggleDetailBezelyeFields() {
+      const isBezelye = document.getElementById('det-urun').value === 'Bezelye';
+      document.querySelectorAll('.det-bezelye-only').forEach(el => {
+        el.style.display = isBezelye ? 'flex' : 'none';
+      });
+    }
+
+    function selectSahaUrun(urun) {
+      activeSahaUrun = urun;
+      document.querySelectorAll('.urun-side-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('urun-btn-' + urun);
+      if (activeBtn) activeBtn.classList.add('active');
+      renderParseller();
     }
 
     /* GÜNLÜK ÖZET & TAKVİM */
@@ -1150,7 +1250,7 @@
       document.getElementById('cal-month-label').textContent = label.charAt(0).toUpperCase() + label.slice(1);
 
       const firstDay = new Date(calCurrentYear, calCurrentMonth, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7; // Pazartesi = 0
+      const startOffset = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0).getDate();
       const todayStr = new Date().toISOString().slice(0, 10);
 
@@ -1267,7 +1367,15 @@
 
         elClassic.textContent = `${Math.round(classicGdd)} GDD`;
         elHourly.textContent = `${Math.round(hourlyGdd)} GDD`;
-        elNote.textContent = `${parsel.ekim_tarihi} → bugüne (${validDays} gün) • Tbase: ${tBase}°C`;
+
+        let noteText = `${parsel.ekim_tarihi} → bugüne (${validDays} gün) • Tbase: ${tBase}°C`;
+        if (parsel.urun === 'Bezelye' && parsel.hedef_gdd) {
+          const kalan = Math.round(Number(parsel.hedef_gdd) - hourlyGdd);
+          noteText += kalan > 0
+            ? ` • Hedefe ${kalan} GDD kaldı`
+            : ` • 🎯 Hedef GDD (${parsel.hedef_gdd}) tamamlandı!`;
+        }
+        elNote.textContent = noteText;
       } catch (err) {
         elClassic.textContent = 'Hata';
         elHourly.textContent = 'Hata';
@@ -1624,6 +1732,44 @@
     let activeParselId = null;
     let activeFotoData = null;
 
+    function renderParseller() {
+      const container = document.getElementById('parsel-rows');
+      const ispanakCount = parsellerCache.filter(p => p.urun === 'Ispanak').length;
+      const bezelyeCount = parsellerCache.filter(p => p.urun === 'Bezelye').length;
+      document.getElementById('count-Ispanak').textContent = ispanakCount;
+      document.getElementById('count-Bezelye').textContent = bezelyeCount;
+
+      const filtered = parsellerCache.filter(p => p.urun === activeSahaUrun);
+      if (!filtered.length) {
+        container.innerHTML = `<div class="meta">Henüz kayıtlı ${activeSahaUrun} parseli yok.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(p => {
+        const konumBtn = (p.enlem && p.boylam)
+          ? `<a class="map-badge" href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank" onclick="event.stopPropagation()">📍 Haritada Gör</a>`
+          : '';
+        const yer = [p.sehir, p.mevki].filter(Boolean).join(' / ') || 'Konum belirtilmedi';
+        const dekarTxt = p.dekar ? `${p.dekar} dekar` : '';
+        const mustahsilTxt = p.mustahsil ? `👤 ${p.mustahsil}` : '';
+        const cinsTxt = (p.urun === 'Bezelye' && p.cins) ? `• Cins: ${p.cins}` : '';
+        const hedefTxt = (p.urun === 'Bezelye' && p.hedef_gdd) ? `• Hedef: ${p.hedef_gdd} GDD` : '';
+        return `
+          <div class="parsel-card" onclick="openDetail(${p.id})">
+            <div>
+              <div class="parsel-card-title">${p.adi} <span class="badge-urun">${p.urun}</span></div>
+              <div class="parsel-card-meta">
+                <span>${yer}</span>
+                ${mustahsilTxt ? `<span>• ${mustahsilTxt}</span>` : ''}
+                ${dekarTxt ? `<span>• ${dekarTxt}</span>` : ''}
+                ${cinsTxt ? `<span>${cinsTxt}</span>` : ''}
+                ${hedefTxt ? `<span>${hedefTxt}</span>` : ''}
+              </div>
+            </div>
+            ${konumBtn}
+          </div>`;
+      }).join('');
+    }
+
     async function loadParseller() {
       const container = document.getElementById('parsel-rows');
       const { data, error } = await db
@@ -1639,31 +1785,7 @@
       parsellerCache = data || [];
       updateBentoSummary();
       loadAllWeather();
-
-      if (!parsellerCache.length) {
-        container.innerHTML = '<div class="meta">Henüz parsel kaydı yok.</div>';
-        return;
-      }
-      container.innerHTML = parsellerCache.map(p => {
-        const konumBtn = (p.enlem && p.boylam)
-          ? `<a class="map-badge" href="https://maps.google.com/?q=${p.enlem},${p.boylam}" target="_blank" onclick="event.stopPropagation()">📍 Haritada Gör</a>`
-          : '';
-        const yer = [p.sehir, p.mevki].filter(Boolean).join(' / ') || 'Konum belirtilmedi';
-        const dekarTxt = p.dekar ? `${p.dekar} dekar` : '';
-        const mustahsilTxt = p.mustahsil ? `👤 ${p.mustahsil}` : '';
-        return `
-          <div class="parsel-card" onclick="openDetail(${p.id})">
-            <div>
-              <div class="parsel-card-title">${p.adi} <span class="badge-urun">${p.urun}</span></div>
-              <div class="parsel-card-meta">
-                <span>${yer}</span>
-                ${mustahsilTxt ? `<span>• ${mustahsilTxt}</span>` : ''}
-                ${dekarTxt ? `<span>• ${dekarTxt}</span>` : ''}
-              </div>
-            </div>
-            ${konumBtn}
-          </div>`;
-      }).join('');
+      renderParseller();
     }
 
     function toggleAddForm() {
@@ -1673,6 +1795,8 @@
       card.style.display = isHidden ? 'block' : 'none';
       btn.textContent = isHidden ? '✕ Kapat' : '＋ Parsel Ekle';
       if (isHidden) {
+        document.getElementById('parsel-urun').value = activeSahaUrun;
+        toggleNewBezelyeFields();
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
@@ -1680,6 +1804,9 @@
     async function addParsel() {
       const adi = document.getElementById('parsel-adi').value.trim();
       const urun = document.getElementById('parsel-urun').value;
+      const cins = urun === 'Bezelye' ? (document.getElementById('parsel-cins').value.trim() || null) : null;
+      const hedefVal = document.getElementById('parsel-hedef-gdd').value;
+      const hedef_gdd = (urun === 'Bezelye' && hedefVal !== '') ? Number(hedefVal) : null;
       const mustahsil = document.getElementById('parsel-mustahsil').value.trim();
       const dekarVal = document.getElementById('parsel-dekar').value;
       const dekar = dekarVal ? Number(dekarVal) : null;
@@ -1709,15 +1836,20 @@
 
       const { error } = await db
         .from('parseller')
-        .insert([{ adi, urun, mustahsil, dekar, sehir, mevki, ekim_tarihi, enlem, boylam, not_metni: not }]);
+        .insert([{ adi, urun, cins, hedef_gdd, mustahsil, dekar, sehir, mevki, ekim_tarihi, enlem, boylam, not_metni: not }]);
 
       if (error) {
         alert('Kayıt eklenemedi: ' + error.message);
         return;
       }
 
-      ['parsel-adi','parsel-mustahsil','parsel-dekar','parsel-sehir','parsel-mevki','parsel-ekim','parsel-koordinat','parsel-not']
+      ['parsel-adi','parsel-cins','parsel-hedef-gdd','parsel-mustahsil','parsel-dekar','parsel-sehir','parsel-mevki','parsel-ekim','parsel-koordinat','parsel-not']
         .forEach(id => document.getElementById(id).value = '');
+      if (urun === 'Ispanak' || urun === 'Bezelye') {
+        activeSahaUrun = urun;
+        document.querySelectorAll('.urun-side-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('urun-btn-' + urun).classList.add('active');
+      }
       loadParseller();
       toggleAddForm();
     }
@@ -1731,6 +1863,9 @@
       document.getElementById('det-title').textContent = `${p.adi} — ${p.urun}`;
       document.getElementById('det-adi').value = p.adi || '';
       document.getElementById('det-urun').value = p.urun || 'Ispanak';
+      document.getElementById('det-cins').value = p.cins || '';
+      document.getElementById('det-hedef-gdd').value = p.hedef_gdd ?? '';
+      toggleDetailBezelyeFields();
       document.getElementById('det-mustahsil').value = p.mustahsil || '';
       document.getElementById('det-dekar').value = p.dekar ?? '';
       document.getElementById('det-sehir').value = p.sehir || '';
@@ -1789,6 +1924,9 @@
       if (!activeParselId) return;
       const adi = document.getElementById('det-adi').value.trim();
       const urun = document.getElementById('det-urun').value;
+      const cins = urun === 'Bezelye' ? (document.getElementById('det-cins').value.trim() || null) : null;
+      const hedefVal = document.getElementById('det-hedef-gdd').value;
+      const hedef_gdd = (urun === 'Bezelye' && hedefVal !== '') ? Number(hedefVal) : null;
       const mustahsil = document.getElementById('det-mustahsil').value.trim();
       const dekarVal = document.getElementById('det-dekar').value;
       const dekar = dekarVal !== '' ? Number(dekarVal) : null;
@@ -1804,7 +1942,7 @@
 
       const { error } = await db
         .from('parseller')
-        .update({ adi, urun, mustahsil, dekar, sehir, mevki, ekim_tarihi, not_metni, foto_url: activeFotoData })
+        .update({ adi, urun, cins, hedef_gdd, mustahsil, dekar, sehir, mevki, ekim_tarihi, not_metni, foto_url: activeFotoData })
         .eq('id', activeParselId);
 
       if (error) {
