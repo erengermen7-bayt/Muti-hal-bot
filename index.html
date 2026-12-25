@@ -142,7 +142,14 @@
       border-radius: 14px;
       padding: 16px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
     }
+    .weather-card:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.1);
+    }
+    .weather-card:active { transform: scale(0.99); }
     .weather-top {
       display: flex;
       justify-content: space-between;
@@ -165,6 +172,13 @@
       border-radius: 10px;
       font-size: 0.82rem;
       color: var(--ink);
+    }
+    .weather-hint {
+      font-size: 0.78rem;
+      color: #1d4ed8;
+      font-weight: 600;
+      margin-top: 10px;
+      text-align: right;
     }
     .frost-badge {
       display: inline-block;
@@ -194,6 +208,34 @@
     .forecast-day .f-icon { font-size: 1.1rem; margin: 2px 0; display: block; }
     .forecast-day .f-min { color: #1d4ed8; font-weight: 600; }
     .forecast-day .f-max { color: #b91c1c; font-weight: 600; }
+
+    /* Saatlik Hava Durumu Tablosu */
+    .hourly-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 4px;
+    }
+    .hourly-table th, .hourly-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .hourly-table th:first-child, .hourly-table td:first-child { text-align: left; }
+    .hourly-rain-row { background: #eff6ff; }
+    .rain-pill {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .dry-pill {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
 
     .card {
       background: var(--card);
@@ -527,13 +569,39 @@
         <div class="list-header">
           <div>
             <strong>Parsel Bazlı Canlı Hava Durumu</strong>
-            <div class="meta">Kaynak: Open-Meteo (koordinatı kayıtlı parseller için otomatik çekilir)</div>
+            <div class="meta">Saatlik yağış ve sıcaklık detayı için parsel kartına tıkla</div>
           </div>
           <button type="button" class="btn-add-toggle" onclick="loadAllWeather()">🔄 Yenile</button>
         </div>
         <div id="weather-status" class="meta">Durum: Bekleniyor...</div>
       </div>
       <div id="weather-grid" class="weather-grid"></div>
+
+      <!-- Saatlik Hava Durumu Detay Penceresi -->
+      <div id="hourly-modal" class="modal-backdrop" onclick="if(event.target===this) closeHourlyModal()">
+        <div class="modal-box">
+          <div class="modal-header">
+            <div>
+              <strong id="hourly-title" style="font-size:17px;">Saatlik Hava Tahmini</strong>
+              <div id="hourly-subtitle" class="meta" style="margin-top:2px;">Önümüzdeki 24 saat</div>
+            </div>
+            <button type="button" class="modal-close" onclick="closeHourlyModal()">&times;</button>
+          </div>
+          <div id="hourly-summary" class="meta" style="margin-bottom:10px;"></div>
+          <table class="hourly-table">
+            <thead>
+              <tr>
+                <th>Saat</th>
+                <th>Durum</th>
+                <th>Sıcaklık</th>
+                <th>Yağış</th>
+                <th>Rüzgâr</th>
+              </tr>
+            </thead>
+            <tbody id="hourly-rows"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- HAL FİYATLARI -->
@@ -751,6 +819,7 @@
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let priceRecords = [];
+    let weatherCache = {};
 
     const CITY_LABELS = {
       manisa: 'Manisa',
@@ -810,6 +879,64 @@
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    function openHourlyModal(parselId) {
+      const entry = weatherCache[parselId];
+      if (!entry || !entry.hourly || !entry.hourly.time) return;
+
+      const { parsel, hourly } = entry;
+      const yer = [parsel.sehir, parsel.mevki].filter(Boolean).join(' / ') || 'Konum kayıtlı';
+      document.getElementById('hourly-title').textContent = `${parsel.adi} (${parsel.urun})`;
+      document.getElementById('hourly-subtitle').textContent = `${yer} • Önümüzdeki 24 saatlik tahmin`;
+
+      const nowIsoHour = new Date().toISOString().slice(0, 13);
+      let startIdx = hourly.time.findIndex(t => t.slice(0, 13) >= nowIsoHour);
+      if (startIdx < 0) startIdx = 0;
+
+      const sliceTimes = hourly.time.slice(startIdx, startIdx + 24);
+      let firstRainText = '';
+      const rowsHtml = sliceTimes.map((t, offset) => {
+        const i = startIdx + offset;
+        const dObj = new Date(t);
+        const saat = dObj.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        const gun = offset === 0 || dObj.getHours() === 0
+          ? `<div style="font-size:0.7rem;color:var(--muted);">${dObj.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric' })}</div>`
+          : '';
+        const emoji = getWeatherEmoji(hourly.weather_code?.[i]);
+        const temp = Math.round(hourly.temperature_2m?.[i] ?? 0);
+        const prob = Number(hourly.precipitation_probability?.[i] ?? 0);
+        const rain = Number(hourly.precipitation?.[i] ?? 0);
+        const wind = Math.round(hourly.wind_speed_10m?.[i] ?? 0);
+
+        const isRainy = prob >= 30 || rain > 0;
+        if (isRainy && !firstRainText) {
+          const dayLabel = dObj.toLocaleDateString('tr-TR', { weekday: 'short' });
+          firstRainText = `🌧️ İlk yağış beklentisi: ${dayLabel} ${saat} (%${prob} ihtimal, ${rain.toFixed(1)} mm)`;
+        }
+
+        const rainCell = isRainy
+          ? `<span class="rain-pill">%${prob} • ${rain.toFixed(1)}mm</span>`
+          : `<span class="dry-pill">%${prob}</span>`;
+
+        return `
+          <tr class="${isRainy ? 'hourly-rain-row' : ''}">
+            <td><strong>${saat}</strong>${gun}</td>
+            <td style="font-size:1.15rem;">${emoji}</td>
+            <td><strong>${temp}°C</strong></td>
+            <td>${rainCell}</td>
+            <td>${wind} km/sa</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('hourly-summary').textContent = firstRainText || '☀️ Önümüzdeki 24 saatte belirgin yağış beklenmiyor.';
+      document.getElementById('hourly-rows').innerHTML = rowsHtml;
+      document.getElementById('hourly-modal').classList.add('open');
+    }
+
+    function closeHourlyModal() {
+      document.getElementById('hourly-modal').classList.remove('open');
+    }
+
     async function loadAllWeather() {
       const grid = document.getElementById('weather-grid');
       const status = document.getElementById('weather-status');
@@ -828,16 +955,19 @@
 
       status.textContent = `Durum: ${withCoords.length} parsel için Open-Meteo verisi çekiliyor...`;
       grid.innerHTML = '';
+      weatherCache = {};
 
       let frostCount = 0;
       let firstCardSet = false;
 
       for (const p of withCoords) {
         try {
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.enlem}&longitude=${p.boylam}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=5`;
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.enlem}&longitude=${p.boylam}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=5`;
           const res = await fetch(url);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
+
+          weatherCache[p.id] = { parsel: p, hourly: data.hourly };
 
           const cur = data.current || {};
           const daily = data.daily || {};
@@ -879,7 +1009,7 @@
 
           const yer = [p.sehir, p.mevki].filter(Boolean).join(' / ') || 'Konum kayıtlı';
           grid.innerHTML += `
-            <div class="weather-card">
+            <div class="weather-card" onclick="openHourlyModal(${p.id})">
               <div class="weather-top">
                 <div>
                   <div class="parsel-card-title">${p.adi} <span class="badge-urun">${p.urun}</span></div>
@@ -894,6 +1024,7 @@
                 <span>🌧️ Yağış: <strong>${precip} mm</strong></span>
               </div>
               <div class="forecast-row">${forecastHtml}</div>
+              <div class="weather-hint">🕒 Saatlik tahmin &amp; yağış saati için tıkla →</div>
             </div>
           `;
         } catch (err) {
