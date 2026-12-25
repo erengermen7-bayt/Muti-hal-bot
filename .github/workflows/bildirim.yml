@@ -1,0 +1,24 @@
+name: ESAHA Gunluk Bildirim Botu
+
+on:
+  schedule:
+    # Her sabah Türkiye saati ile 07:30'da (UTC 04:30) çalışır
+    - cron: '30 4 * * *'
+  workflow_dispatch: # İstediğin zaman elle test etmek için
+
+jobs:
+  bildirim:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Bildirim kontrolünü çalıştır
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python bildirim_bot.py
